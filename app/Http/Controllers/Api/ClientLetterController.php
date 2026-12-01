@@ -56,6 +56,7 @@ class ClientLetterController extends Controller
         'coop' => 'AUDIT-COOPERATIVE.docx',
     ];
     const BLANK = '____________________';
+    const BR = '[[BR]]';                 // line break inside a value (e.g. one branch per line)
 
     public function letter(Request $request, string $num, string $kind)
     {
