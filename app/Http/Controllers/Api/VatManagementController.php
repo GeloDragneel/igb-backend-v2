@@ -58,11 +58,11 @@ class VatManagementController extends Controller
     private function month(Request $request): string
     {
         $m = (string) $request->input('month', '');
-        abort_unless(preg_match('/^\d{4}-\d{2}$/', $m), 422, 'Pick a declared month.');
+        abort_unless(preg_match('/^\d{4}-(\d{2}|Q[1-4])$/', $m), 422, 'Pick a declared month or quarter.');   // 2026-11 · 2026-Q4
         return $m;
     }
 
-    /* GET /vat-management/state?month=YYYY-MM → status + open log count per client (for the table and the In Review card) */
+    /* GET /vat-management/state?month=YYYY-MM | YYYY-Qn → status + open log count per client (for the table and the In Review card) */
     public function state(Request $request)
     {
         $month = $this->month($request);
@@ -148,7 +148,7 @@ class VatManagementController extends Controller
     {
         $d = $request->validate([
             'client_id' => ['required', 'integer', 'min:1'],
-            'month'     => ['required', 'regex:/^\d{4}-\d{2}$/'],
+            'month'     => ['required', 'regex:/^\d{4}-(\d{2}|Q[1-4])$/'],
             'trans_type' => ['required', 'in:Sales,Purchase'],
             'actual'    => ['required', 'numeric'],
             'adjusted'  => ['required', 'numeric'],
@@ -186,7 +186,7 @@ class VatManagementController extends Controller
     {
         $d = $request->validate([
             'client_id' => ['required', 'integer', 'min:1'],
-            'month'     => ['required', 'regex:/^\d{4}-\d{2}$/'],
+            'month'     => ['required', 'regex:/^\d{4}-(\d{2}|Q[1-4])$/'],
             'status'    => ['required', 'in:' . implode(',', self::STATUSES)],
             'log_id'    => ['nullable', 'integer', 'min:1'],     // Resolve: the log whose amounts become final
         ]);
