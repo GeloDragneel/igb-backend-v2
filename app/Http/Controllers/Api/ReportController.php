@@ -4976,6 +4976,7 @@ class ReportController extends SalesController
         $ca = $this->vsUserCa();
         $sl = $this->vsStatusLabel();
         $active = $this->vsPick('m_client', ['active', 'is_active']);
+        $compCol = $this->vsPick('m_client', ['compliance_ids', 'compliance_id']);   // filing: 2550M = single month · 2550Q = quarterly
  
         // 1. VAT clients + their logins (old: GROUP BY ClientNum, B.TaxRegistration = 'VAT')
         $where = ["B.tax_registration = 'VAT'"];
@@ -4988,7 +4989,8 @@ class ReportController extends SalesController
                    MAX(TRIM(CONCAT_WS(' ', A.last_name, A.first_name, A.middle_name))) AS client_name,
                    " . ($sl ? "MAX(S.{$sl})" : "''") . " AS status,
                    GROUP_CONCAT(C.id ORDER BY C.id) AS user_ids, COUNT(C.id) AS count_acc,
-                   MAX(CASE WHEN B.branch_type = 'MAIN' THEN B.id END) AS caid
+                   MAX(CASE WHEN B.branch_type = 'MAIN' THEN B.id END) AS caid,
+                   " . ($compCol ? "GROUP_CONCAT(DISTINCT A.{$compCol})" : "''") . " AS compliance_ids
             FROM m_client A
             INNER JOIN m_client_account B ON B.client_num = A.client_num
             INNER JOIN m_user_client C ON C.{$ca} = B.id
@@ -4998,6 +5000,7 @@ class ReportController extends SalesController
             ORDER BY sort_name, A.client_num', $bind);
         if (!$clients) return response()->json(['rows' => []]);
  
+        $filing = $this->vsFiling();   // m_compliance.id → M | Q
         $users = [];
         foreach ($clients as $c) foreach ($this->vsIds($c->user_ids) as $u) $users[$u] = true;
         $users = array_keys($users);
@@ -5068,6 +5071,8 @@ class ReportController extends SalesController
                 }
             }
             $input = $p['vat'] + $e['vat'];
+            $files = [];
+            foreach ($this->vsIds($c->compliance_ids ?? '') as $cid) if (isset($filing[$cid])) $files[$filing[$cid]] = true;
             $exempt = $p['ve'] + $e['ve'];
             $out[] = [
                 'client_id'           => (int) $c->client_id,
@@ -5077,6 +5082,8 @@ class ReportController extends SalesController
                 'caid'                => $c->caid ? (int) $c->caid : null,
                 'count_acc'           => (int) $c->count_acc,
                 'status'              => (string) $c->status,
+                'monthly'             => isset($files['M']),   // has 2550M → shows in Single month
+                'quarterly'           => isset($files['Q']),   // has 2550Q → shows in Quarterly
                 'da_assigned'         => array_keys($da),
                 'auditor_assigned'    => array_keys($au),
                 'vatable_sales'       => $this->vsMoney($s['nv']),
@@ -5095,7 +5102,19 @@ class ReportController extends SalesController
         }
         return response()->json(['rows' => $out]);
     }
-
+    private function vsFiling(): array
+    {
+        $t = $this->vsTable(['m_compliance', 'm_compliances']);
+        $name = $t ? $this->vsPick($t, ['compliance', 'name', 'description']) : null;
+        if (!$name) return [];
+        $out = [];
+        foreach (DB::table($t)->get(['id', "{$name} as code"]) as $c) {
+            $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $c->code));
+            if ($code === '2550M') $out[(int) $c->id] = 'M';
+            elseif ($code === '2550Q') $out[(int) $c->id] = 'Q';
+        }
+        return $out;
+    }
     /* ---------------- branch rows of one client ---------------- */
 
     public function vatClientsBranches(Request $request)

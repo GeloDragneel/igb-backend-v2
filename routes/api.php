@@ -907,6 +907,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/vat-management/logs', [VatManagementController::class, 'logs']);
     Route::post('/vat-management/logs', [VatManagementController::class, 'addLog']);
     Route::post('/vat-management/status', [VatManagementController::class, 'setStatus']);
+    Route::get('/vat-management/logs/{logId}/files/{fileId}', [VatManagementController::class, 'logFile'])->where(['logId' => '[0-9]+', 'fileId' => '[0-9]+']);
 
     require __DIR__ . '/api_messenger.php';
 });
