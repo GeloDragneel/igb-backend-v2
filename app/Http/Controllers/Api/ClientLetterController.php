@@ -298,7 +298,7 @@ class ClientLetterController extends Controller
         copy($template, $docx);
         $zip = new \ZipArchive();
         abort_unless($zip->open($docx) === true, 500, "Couldn't open the letter template.");
-        $xml = $zip->getFromName('word/document.xml');
+        $xml = $this->joinPlaceholders($zip->getFromName('word/document.xml'));
         $safe = array_map(fn ($x) => htmlspecialchars((string) $x, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $values);
         $xml = strtr($xml, $safe);
         if ($audit) $xml = $this->auditCleanup($xml);
@@ -307,7 +307,14 @@ class ClientLetterController extends Controller
         $zip->close();
         return $docx;
     }
-
+    private function joinPlaceholders(string $xml): string
+    {
+        return preg_replace_callback('/\{(?:<[^>]+>|[A-Z0-9_\s])*\}/', function ($m) {
+            $name = preg_replace('/<[^>]+>|\s+/', '', $m[0]);            // {BALANCE}
+            // the text before "{" keeps its opening tags and the text after "}" its closing ones → still valid XML
+            return preg_match('/^\{[A-Z][A-Z0-9_]*\}$/', $name) ? $name : $m[0];
+        }, $xml);
+    }
     /** audit letter: no "— SOLE PROPRIETORSHIP" (etc.) after the title, no "Date: …" line, no "To: Owner / Proprietor" line */
     private function auditCleanup(string $xml): string
     {
