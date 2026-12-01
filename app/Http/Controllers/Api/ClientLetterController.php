@@ -204,12 +204,14 @@ class ClientLetterController extends Controller
     /* GET /api/clients/{num}/outstanding?account_id=   (no account → every account of the client) */
     public function outstanding(Request $request, string $num)
     {
-        $id = (int) $request->query('account_id', 0);
-        $ids = DB::table('m_client_account')->where('client_num', $num)
-            ->when($id, fn ($q) => $q->where('id', $id))->pluck('id')->map(fn ($x) => (int) $x)->all();
-        return response()->json($this->unpaid($ids));
+        $ids = $this->clientAccounts($num);
+        $u = $this->unpaid($ids);
+        return response()->json(['pf' => $u['pf'], 'eo' => $u['eo'], 'all' => $u['total'], 'total' => $u['pf'], 'branches' => count($ids)]);
     }
-
+    private function clientAccounts(string $num): array
+    {
+        return DB::table('m_client_account')->where('client_num', $num)->pluck('id')->map(fn ($x) => (int) $x)->all();
+    }
     /** PF + EO: bill (net of VAT / withholding / discount, not void / cancelled) − payments, per group, never below 0 */
     private function unpaid(array $caids): array
     {
