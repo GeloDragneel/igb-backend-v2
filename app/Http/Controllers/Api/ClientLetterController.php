@@ -103,7 +103,8 @@ class ClientLetterController extends Controller
             '{ADDRESS}' => $this->address($acc, $c),
             '{SALUTE}' => $this->salute($c->gender ?? ''),
             '{EFFECTIVE_DATE}' => date('F j, Y', strtotime($effective)),
-            '{BALANCE}' => number_format(isset($d['balance']) ? (float) $d['balance'] : $this->unpaid($acc ? [(int) $acc->id] : [])['total'], 2),
+            // not typed → the RECURRING fees (PF & Other Charges) still unpaid on ALL the client's branches
+            '{BALANCE}' => number_format(isset($d['balance']) ? (float) $d['balance'] : $this->unpaid($this->clientAccounts($num))['pf'], 2),
         ];
 
         $template = resource_path('templates/' . self::TEMPLATES[$kind]);
