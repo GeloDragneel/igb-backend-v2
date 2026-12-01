@@ -95,16 +95,28 @@ class ClientLetterController extends Controller
         abort_if(!$effective, 422, $kind === 'engagement' ? 'Set the Date of engagement first.' : 'Set the Date of disengagement first.');
 
         $trade = trim((string) ($acc->trade_name ?? '')) ?: $this->owner($c);
+
+        // every RECURRING branch of the client (the picked account first) → named in the letter, their unpaid recurring fees in the balance
+        $branches = $this->recurringAccounts($num);
+        if ($acc && !$branches->contains('id', $acc->id)) $branches->prepend($acc);
+        if ($acc) $branches = $branches->sortBy(fn ($b) => (int) $b->id === (int) $acc->id ? 0 : 1)->values();
+        $names = $branches->map(fn ($b) => trim((string) ($b->trade_name ?? '')))->filter()->unique()->values();
+        if ($names->isEmpty()) $names = collect([$trade]);
+        $andList = function ($list) {                                     // A · A and B · A, B and C
+            $list = array_values($list);
+            return count($list) <= 1 ? ($list[0] ?? '') : implode(', ', array_slice($list, 0, -1)) . ' and ' . end($list);
+        };
+
         $values = [
             '{LETTER_DATE}' => date('F j, Y', strtotime($d['letter_date'] ?? now()->toDateString())),
             '{OWNER}' => $this->owner($c),
-            '{TRADE}' => $this->title($trade),
-            '{TRADE_UPPER}' => mb_strtoupper($trade),
+            '{TRADE}' => implode(self::BR, $names->map(fn ($n) => $this->title($n))->all()),        // one branch per line
+            '{TRADE_UPPER}' => $andList($names->map(fn ($n) => mb_strtoupper($n))->all()),
             '{ADDRESS}' => $this->address($acc, $c),
             '{SALUTE}' => $this->salute($c->gender ?? ''),
             '{EFFECTIVE_DATE}' => date('F j, Y', strtotime($effective)),
-            // not typed → the RECURRING fees (PF & Other Charges) still unpaid on ALL the client's branches
-            '{BALANCE}' => number_format(isset($d['balance']) ? (float) $d['balance'] : $this->unpaid($this->clientAccounts($num))['pf'], 2),
+            // not typed → the RECURRING fees (PF & Other Charges) still unpaid on those branches
+            '{BALANCE}' => number_format(isset($d['balance']) ? (float) $d['balance'] : $this->unpaid($branches->pluck('id')->map(fn ($x) => (int) $x)->all())['pf'], 2),
         ];
 
         $template = resource_path('templates/' . self::TEMPLATES[$kind]);
@@ -204,9 +216,28 @@ class ClientLetterController extends Controller
     /* GET /api/clients/{num}/outstanding?account_id=   (no account → every account of the client) */
     public function outstanding(Request $request, string $num)
     {
-        $ids = $this->clientAccounts($num);
-        $u = $this->unpaid($ids);
-        return response()->json(['pf' => $u['pf'], 'eo' => $u['eo'], 'all' => $u['total'], 'total' => $u['pf'], 'branches' => count($ids)]);
+        $list = $this->recurringAccounts($num);
+        $id = (int) $request->query('account_id', 0);
+        if ($id && !$list->contains('id', $id)) {
+            $picked = DB::table('m_client_account')->where('client_num', $num)->where('id', $id)->first();
+            if ($picked) $list->prepend($picked);
+        }
+        $u = $this->unpaid($list->pluck('id')->map(fn ($x) => (int) $x)->all());
+        return response()->json([
+            'pf' => $u['pf'], 'eo' => $u['eo'], 'all' => $u['total'], 'total' => $u['pf'],
+            'branches' => $list->map(fn ($b) => ['id' => (int) $b->id, 'trade_name' => $b->trade_name, 'branch_code' => $b->branch_code])->values(),
+        ]);
+    }
+    private function recurringAccounts(string $num)
+    {
+        $all = DB::table('m_client_account')->where('client_num', $num)->orderBy('branch_code')->orderBy('id')->get();
+        if (!Schema::hasTable('m_client_account_status') || !Schema::hasColumn('m_client_account', 'status_id')) return $all;
+        $cols = Schema::getColumnListing('m_client_account_status');
+        $label = collect(['status_name', 'client_acc_status', 'description', 'name'])->first(fn ($c) => in_array($c, $cols, true));
+        if (!$label) return $all;
+        $recurring = DB::table('m_client_account_status')->whereRaw("UPPER(COALESCE(`{$label}`, '')) LIKE '%RECURR%'")->pluck('id')->map(fn ($x) => (int) $x)->all();
+        $list = $all->filter(fn ($a) => in_array((int) $a->status_id, $recurring, true))->values();
+        return $list->isNotEmpty() ? $list : $all;
     }
     private function clientAccounts(string $num): array
     {
@@ -304,6 +335,8 @@ class ClientLetterController extends Controller
         $xml = $this->joinPlaceholders($zip->getFromName('word/document.xml'));
         $safe = array_map(fn ($x) => htmlspecialchars((string) $x, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $values);
         $xml = strtr($xml, $safe);
+        // a value with several lines (e.g. the branches) → Word line breaks
+        $xml = str_replace(self::BR, '</w:t><w:br/><w:t xml:space="preserve">', $xml);
         if ($audit) $xml = $this->auditCleanup($xml);
         $xml = $this->smallTitles($this->headerFirstPageOnly($this->a4($xml)));
         $zip->addFromString('word/document.xml', $this->letterheadOnPageOne($zip, $xml));
