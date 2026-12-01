@@ -421,17 +421,26 @@ class BillingController extends Controller
                 ->when($transNumber, fn ($q) => $q->where('S.trans_number', $transNumber))
                 ->whereNotIn(DB::raw('COALESCE(S.invoice_status_id, 0)'), [self::VOID, self::CANCELLED])
                 ->groupBy('L.ser_type_id')->selectRaw('L.ser_type_id AS t, SUM(' . $this->netSql() . ') AS amt')->pluck('amt', 't');
-            $paid = DB::table('t_payment')
-                ->when($caid, fn ($q) => $q->where('ca_id', $caid))
-                ->when($caids !== null, fn ($q) => $q->whereIn('ca_id', $caids ?: [0]))
-                ->when($period, fn ($q) => $q->whereIn('trans_number', $this->periodTrans($caids ?? array_filter([(int) $caid]), $period)))
-                ->when($transNumber, fn ($q) => $q->where('trans_number', $transNumber))
-                ->groupBy('payment_col_type_id')->selectRaw('payment_col_type_id AS t, SUM(amount) AS amt')->pluck('amt', 't');
+            // a payment counts for the TYPE OF THE SERVICE it pays (same as the Paid column of the list),
+            // whatever collection type was picked; only a payment with no service falls back to its collection type.
+            // Payments on void / cancelled services are left out (their bill is left out too – same as the list total).
+            $paid = DB::table('t_payment as P')
+                ->leftJoin('t_service as S', 'S.id', '=', 'P.service_id')
+                ->leftJoin('m_service_list as L', 'L.id', '=', 'S.ser_list_id')
+                ->when($caid, fn ($q) => $q->where('P.ca_id', $caid))
+                ->when($caids !== null, fn ($q) => $q->whereIn('P.ca_id', $caids ?: [0]))
+                ->when($period, fn ($q) => $q->whereIn('P.trans_number', $this->periodTrans($caids ?? array_filter([(int) $caid]), $period)))
+                ->when($transNumber, fn ($q) => $q->where('P.trans_number', $transNumber))
+                ->where(fn ($q) => $q->whereNull('S.id')->orWhereNotIn(DB::raw('COALESCE(S.invoice_status_id, 0)'), [self::VOID, self::CANCELLED]))
+                ->groupBy('L.ser_type_id', 'P.payment_col_type_id')
+                ->selectRaw('L.ser_type_id AS st, P.payment_col_type_id AS ct, SUM(P.amount) AS amt')->get();
         }
         $out = [];
         foreach (self::GROUPS as $k => $g) {
             $bill = collect($g['ser_types'])->sum(fn ($t) => (float) ($bills[$t] ?? 0));
-            $pay = (float) ($paid[$g['col_type']] ?? 0);
+            $pay = (float) $paid->filter(fn ($p) => $p->st !== null
+                ? in_array((int) $p->st, $g['ser_types'], true)
+                : (int) $p->ct === (int) $g['col_type'])->sum('amt');
             $out[$k] = ['label' => $g['label'], 'bill' => round($bill, 2), 'paid' => round($pay, 2), 'balance' => round($bill - $pay, 2)];
         }
         return $out;
@@ -497,7 +506,13 @@ class BillingController extends Controller
         foreach (self::GROUPS as $k => $g) {
             $bill = $services->filter(fn ($s) => in_array((int) $s->ser_type_id, $g['ser_types'], true)
                 && !in_array((int) $s->invoice_status_id, [self::VOID, self::CANCELLED], true))->sum('net');
-            $paid = $payments->where('payment_col_type_id', $g['col_type'])->sum('amount');
+            // a payment counts for the type of the service it pays (same as the list); no service → its collection type
+            $paid = $payments->filter(function ($p) use ($services, $g) {
+                $s = $p->service_id ? $services->firstWhere('id', $p->service_id) : null;
+                if (!$s) return (int) $p->payment_col_type_id === (int) $g['col_type'];
+                return in_array((int) $s->ser_type_id, $g['ser_types'], true)
+                    && !in_array((int) $s->invoice_status_id, [self::VOID, self::CANCELLED], true);
+            })->sum('amount');
             $totals[$k] = ['label' => $g['label'], 'bill' => round($bill, 2), 'paid' => round($paid, 2), 'balance' => round($bill - $paid, 2)];
         }
 

@@ -254,11 +254,18 @@ class ClientLetterController extends Controller
             ->whereIn('S.ca_id', $caids)
             ->whereNotIn(DB::raw('COALESCE(S.invoice_status_id, 0)'), [self::VOID, self::CANCELLED])
             ->groupBy('L.ser_type_id')->selectRaw("L.ser_type_id AS t, SUM({$net}) AS amt")->pluck('amt', 't');
-        $paid = DB::table('t_payment')->whereIn('ca_id', $caids)
-            ->groupBy('payment_col_type_id')->selectRaw('payment_col_type_id AS t, SUM(amount) AS amt')->pluck('amt', 't');
+        // a payment counts for the type of the service it pays (same as Billing); no service → its collection type
+        $paid = DB::table('t_payment as P')
+            ->leftJoin('t_service as S', 'S.id', '=', 'P.service_id')
+            ->leftJoin('m_service_list as L', 'L.id', '=', 'S.ser_list_id')
+            ->whereIn('P.ca_id', $caids)
+            ->where(fn ($q) => $q->whereNull('S.id')->orWhereNotIn(DB::raw('COALESCE(S.invoice_status_id, 0)'), [self::VOID, self::CANCELLED]))
+            ->groupBy('L.ser_type_id', 'P.payment_col_type_id')
+            ->selectRaw('L.ser_type_id AS st, P.payment_col_type_id AS ct, SUM(P.amount) AS amt')->get();
         foreach (self::BILL_GROUPS as $k => $g) {
             $bill = collect($g['ser_types'])->sum(fn ($t) => (float) ($bills[$t] ?? 0));
-            $out[$k] = round(max(0, $bill - (float) ($paid[$g['col_type']] ?? 0)), 2);
+            $pay = (float) $paid->filter(fn ($p) => $p->st !== null ? in_array((int) $p->st, $g['ser_types'], true) : (int) $p->ct === (int) $g['col_type'])->sum('amt');
+            $out[$k] = round(max(0, $bill - $pay), 2);
         }
         $out['total'] = round($out['pf'] + $out['eo'], 2);
         return $out;
