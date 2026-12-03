@@ -281,6 +281,7 @@ class ClientController extends Controller
             'date_of_disengagement'             => ['nullable', 'date'],
             'date_started'                      => ['nullable', 'date'],
             'date_registered'                   => ['nullable', 'date'],
+            'is_active'                         => ['nullable', 'boolean'],
         ];
     }
 
@@ -306,6 +307,7 @@ class ClientController extends Controller
     {
         $d['compliance_ids'] = implode(',', array_unique($d['compliance_ids'] ?? []));
         if (array_key_exists('is_top_withholding_agent', $d)) $d['is_top_withholding_agent'] = !empty($d['is_top_withholding_agent']) ? 1 : 0;
+        if (array_key_exists('is_active', $d)) $d['is_active'] = !empty($d['is_active']) ? 1 : 0;
         foreach (['civ_stat_id', 'status_id', 'province_id', 'city_id', 'brgy_id', 'business_ownership_type_id',
                   'business_ownership_type_detail_id', 'classification_id', 'industries_id'] as $k) {
             if (empty($d[$k])) $d[$k] = null;
