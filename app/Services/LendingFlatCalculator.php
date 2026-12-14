@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  *             semi_monthly → every 15th and last day of the month after the release date
  *             monthly      → same day every month after the release date
  *             weekly       → every 7 days after the release date
+ *   weekly    always FLAT (rate per week on the original amount, term = number of weekly installments),
+ *             e.g. 10,000 · 1.25% weekly · 22 → 454.55 principal + 125.00 interest a week, 2,750.00 interest (LN-0147)
  *   each due  principal ÷ dues  +  principal × rate   (the last due takes the rounding)
  *   penalty   penalty_rate_per_day on the overdue due (the Excel uses 5% a month = 0.05 / 30 a day)
  *
@@ -36,8 +38,8 @@ class LendingFlatCalculator extends LendingCalculator
     /** dues · per-due amount · schedule (flat), or the old computation for the other interest types */
     public function loanTerms($principal = 0, $type = 'per_month', $rate = 0, $fixed = 0, $terms = 1, $date = null, $frequency = 'monthly', ...$more): array
     {
+        if ($frequency === 'weekly' && in_array($type, ['per_month', 'per_day'], true)) $type = self::FLAT;   // weekly = flat per week
         if ($type !== self::FLAT) {
-            // weekly works for every interest type (LendingCalculator::dueDates)
             return parent::loanTerms($principal, $type, $rate, $fixed, $terms, $date, $frequency, ...$more);
         }
 
@@ -79,6 +81,9 @@ class LendingFlatCalculator extends LendingCalculator
     /** file a flat loan (pending) — the others go to LendingCalculator */
     public function applyLoan($member = null, $d = [], $by = null, ...$more): LendingLoan
     {
+        if (($d['due_frequency'] ?? null) === 'weekly' && in_array($d['interest_type'] ?? null, ['per_month', 'per_day'], true)) {
+            $d['interest_type'] = self::FLAT;                                    // weekly = flat per week
+        }
         if (($d['interest_type'] ?? null) !== self::FLAT) return parent::applyLoan($member, $d, $by, ...$more);
 
         /** @var LendingMember $member */
