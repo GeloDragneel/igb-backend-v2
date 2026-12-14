@@ -3410,4 +3410,201 @@ private ?string $poLogoTmp = null;
         $sh->getPageMargins()->setLeft(0.15)->setRight(0.15)->setTop(0.2)->setBottom(0.2)->setHeader(0)->setFooter(0);
         return $ss;
     }
+
+    /* ======================= HR → Lending → loan document (like Loan_LN-0147.pdf) =======================
+       GET /api/print/loan/{id}   → LOAN-{reference}.pdf (inline)
+       company header · Loan Details · Notice · Repayment Schedule (no agreement / signatures) */
+    public function loanPrint(Request $request, int $id)
+    {
+        try {
+            $loan = \App\Models\LendingLoan::with('member', 'schedules')->findOrFail($id)->toArray();
+            $pdf = $this->poToPdf($this->loanSheet($loan, $this->loanCompany($request)));
+            return response()->download($pdf, 'LOAN-' . ($loan['reference_no'] ?: $id) . '.pdf', ['Content-Type' => 'application/pdf'], 'inline')
+                ->deleteFileAfterSend(true);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Loan print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /** name · address · phone of the business account (same as the PO header) */
+    private function loanCompany(Request $request): array
+    {
+        $caid = $this->caidFor($request);
+        $a = $caid ? \Illuminate\Support\Facades\DB::table('m_client_account')->where('id', $caid)->first() : null;
+        $address = $a ? collect([
+            $a->street ?? null,
+            $this->poPlace('m_barangay', $a->brgy_id ?? null, ['barangay', 'name', 'description']),
+            $this->poPlace('m_city_mun', $a->city_id ?? null, ['city_mun', 'citymun', 'name', 'description']),
+            $this->poPlace('m_province', $a->province_id ?? null, ['province', 'name', 'description']),
+        ])->map(fn ($x) => trim((string) $x))->filter()->implode(', ') : '';
+        $phone = $a ? collect([$a->phone_num ?? null, $a->tell_num ?? null])->map(fn ($x) => trim((string) $x))->filter()->implode(' / ') : '';
+        return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address, 'phone' => $phone];
+    }
+
+    /** the loan document — columns A..F, A4 portrait */
+    private function loanSheet(array $l, array $co): Spreadsheet
+    {
+        $ss = new Spreadsheet();
+        $sh = $ss->getActiveSheet();
+        $sh->setTitle('Loan');
+        $sh->setShowGridlines(false);
+        $ss->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
+        foreach (['A' => 6, 'B' => 14, 'C' => 14, 'D' => 12, 'E' => 14, 'F' => 14, 'G' => 13, 'H' => 11] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+
+        $txt = fn (string $cell, $v) => $sh->setCellValueExplicit($cell, (string) $v, DataType::TYPE_STRING);
+        $peso = fn ($v) => '₱' . number_format((float) $v, 2);
+        $gray = '6B7280'; $line = 'D1D5DB';
+        $hline = fn (string $range) => $sh->getStyle($range)->getBorders()->getBottom()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB($line);
+
+        $type = (string) ($l['interest_type'] ?? '');
+        $freqWord = ['weekly' => 'Weekly', 'monthly' => 'Monthly', 'semi_monthly' => 'Bi-Monthly'][$l['due_frequency'] ?? ''] ?? ucfirst((string) ($l['due_frequency'] ?? ''));
+        $rateNum = rtrim(rtrim(number_format((float) ($l['interest_rate'] ?? 0) * 100, 3), '0'), '.');
+        $rateText = match ($type) {
+            'fixed'     => $peso($l['fixed_interest'] ?? 0) . ' fixed',
+            'per_day'   => "{$rateNum}% per day",
+            'per_month' => "{$rateNum}% per month",
+            default     => "{$rateNum}% {$freqWord}",
+        };
+        $method = ['flat' => 'FLAT', 'per_month' => 'PER MONTH', 'per_day' => 'PER DAY', 'fixed' => 'FIXED'][$type] ?? strtoupper($type);
+        $dues = $l['schedules'] ?? [];
+        $n = count($dues) ?: (int) (($l['dues'] ?? 0) ?: ($l['term_months'] ?? 0));
+        $interest = (float) ($l['total_interest'] ?? max(0, (float) ($l['total_payable'] ?? 0) - (float) ($l['principal'] ?? 0)));
+        $borrower = (string) ($l['member']['name'] ?? '');
+        $first = $dues[0]['due_date'] ?? ($l['first_due_date'] ?? '');
+        $perDue = $dues[0]['amount_due'] ?? ($l['amount_per_due'] ?? 0);
+        $date = substr((string) (($l['date_released'] ?? null) ?: ($l['created_at'] ?? now('Asia/Manila'))), 0, 10);
+
+        // ---------- header ----------
+        $txt('A1', $co['name'] ?: 'Lending');
+        $sh->getStyle('A1')->getFont()->setBold(true)->setSize(16);
+        $sh->mergeCells('A1:E1');
+        $txt('A2', $co['address']); $sh->mergeCells('A2:E2');
+        $txt('A3', $co['phone']); $sh->mergeCells('A3:E3');
+        $sh->getStyle('A2:A3')->getFont()->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FF' . $gray));
+        $sh->getStyle('A2')->getAlignment()->setWrapText(true);
+        $txt('F1', 'Loan ID: ' . ($l['reference_no'] ?? '')); $sh->mergeCells('F1:H1');
+        $txt('F2', 'Date: ' . $date); $sh->mergeCells('F2:H2');
+        $sh->getStyle('F1:F2')->getAlignment()->setHorizontal('right');
+        $sh->getStyle('F1')->getFont()->setBold(true);
+        $sh->getRowDimension(1)->setRowHeight(24);
+        $hline('A4:H4');
+
+        // ---------- Loan Details ----------
+        $r = 6;
+        $txt("A{$r}", 'Loan Details');
+        $sh->getStyle("A{$r}")->getFont()->setBold(true)->setSize(12)->getColor()->setRGB('374151');
+        $r++;
+        $details = [
+            ['Borrower:', $borrower],
+            ['Amount:', $peso($l['principal'] ?? 0)],
+            ['Interest Rate:', $rateText],
+            ['Installments:', (string) $n],
+            ['Frequency:', $freqWord],
+            ['Method:', $method],
+            ['Total Interest:', $peso($interest)],
+            ['Purpose:', strtoupper((string) ($l['purpose'] ?? ''))],
+            ['Status:', ucfirst((string) ($l['status'] ?? ''))],
+            ['Total Payable:', $peso($l['total_payable'] ?? 0)],
+            ['Total Paid:', $peso($l['total_paid'] ?? 0)],
+            ['Balance:', $peso($l['balance'] ?? 0)],
+            ['Next Due:', ($nx = collect($dues)->first(fn ($d) => ($d['status'] ?? '') !== 'paid'))
+                ? $peso($nx['amount_due']) . ' on ' . \Carbon\Carbon::parse($nx['due_date'])->format('M d, Y') : 'None (fully paid)'],
+        ];
+        if (($l['co_maker'] ?? '') !== '' && $l['co_maker'] !== null) $details[] = ['Co-maker:', (string) $l['co_maker']];
+        foreach ($details as [$k, $v]) {
+            $txt("A{$r}", $k); $sh->mergeCells("A{$r}:C{$r}");
+            $txt("D{$r}", $v); $sh->mergeCells("D{$r}:H{$r}");
+            if ($k === 'Balance:') $sh->getStyle("D{$r}")->getFont()->setSize(12)->getColor()->setRGB('2563EB');
+            $sh->getStyle("A{$r}")->getFont()->getColor()->setRGB($gray);
+            $sh->getStyle("D{$r}")->getFont()->setBold(true);
+            $sh->getStyle("A{$r}:H{$r}")->getAlignment()->setVertical('center');
+            $hline("A{$r}:H{$r}");
+            $sh->getRowDimension($r)->setRowHeight(19);
+            $r++;
+        }
+
+        // ---------- Notice ----------
+        if ($type === 'flat') {
+            $r++;
+            $txt("A{$r}", "Notice: FLAT RATE: {$rateNum}% {$freqWord} interest on original amount. Total interest: ₱" . number_format($interest, 2, '.', ''));
+            $sh->mergeCells("A{$r}:H{$r}");
+            $sh->getStyle("A{$r}")->getAlignment()->setWrapText(true)->setVertical('center');
+            $sh->getStyle("A{$r}:H{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FEF9C3');
+            $sh->getStyle("A{$r}")->getBorders()->getLeft()->setBorderStyle(Border::BORDER_THICK)->getColor()->setRGB('EAB308');
+            $sh->getStyle("A{$r}")->getFont()->setSize(9)->getColor()->setRGB('713F12');
+            $sh->getRowDimension($r)->setRowHeight(24);
+            $r++;
+        }
+
+        // ---------- Repayment Schedule ----------
+        $r++;
+        $txt("A{$r}", 'Repayment Schedule');
+        $sh->mergeCells("A{$r}:H{$r}");
+        $sh->getStyle("A{$r}")->getFont()->setBold(true)->setSize(12)->getColor()->setRGB('374151');
+        $sh->getStyle("A{$r}")->getAlignment()->setHorizontal('center');
+        $r++;
+        $head = $r;
+        foreach (['#', 'Due Date', 'Principal', 'Interest', 'Payment Due', 'Remaining', 'Paid', 'Status'] as $c => $t) $txt(Coordinate::stringFromColumnIndex($c + 1) . $r, $t);
+        $sh->getStyle("A{$r}:H{$r}")->applyFromArray([
+            'font'      => ['bold' => true, 'size' => 10, 'color' => ['rgb' => 'FFFFFF']],
+            'fill'      => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3A8A']],
+            'alignment' => ['vertical' => 'center'],
+        ]);
+        $sh->getStyle("A{$r}:B{$r}")->getAlignment()->setHorizontal('center');
+        $sh->getStyle("C{$r}:G{$r}")->getAlignment()->setHorizontal('right');
+        $sh->getStyle("H{$r}")->getAlignment()->setHorizontal('center');
+        $sh->getRowDimension($r)->setRowHeight(22);
+        $r++;
+        $first1 = $r;
+        $left = (float) ($l['principal'] ?? 0);
+        $tp = $ti = $ta = 0.0;
+        foreach ($dues as $i => $d) {
+            $left = round($left - (float) $d['principal_due'], 2);
+            $last = $i === count($dues) - 1;
+            $txt("A{$r}", (string) $d['due_no']);
+            $txt("B{$r}", \Carbon\Carbon::parse($d['due_date'])->format('M d, Y'));
+            $txt("C{$r}", $peso($d['principal_due']));
+            $txt("D{$r}", $peso($d['interest_due']));
+            $txt("E{$r}", $peso($d['amount_due']));
+            $txt("F{$r}", $peso($last ? 0 : max(0, $left)));          // fully paid after the last due (no ₱0.02 left from rounding)
+            $txt("G{$r}", $peso($d['amount_paid'] ?? 0));
+            $st = (string) ($d['status'] ?? '');
+            $txt("H{$r}", ucfirst($st));
+            [$sbg, $sfg] = ['paid' => ['DCFCE7', '15803D'], 'partial' => ['FFEDD5', 'C2410C'], 'unpaid' => ['FEE2E2', 'B91C1C']][$st] ?? ['F1F5F9', '475569'];
+            $tpd = ($tpd ?? 0) + (float) ($d['amount_paid'] ?? 0);
+            $tp += (float) $d['principal_due']; $ti += (float) $d['interest_due']; $ta += (float) $d['amount_due'];
+            if ($i % 2) $sh->getStyle("A{$r}:G{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F3F6FB');
+            $sh->getStyle("H{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB($sbg);
+            $sh->getStyle("H{$r}")->getFont()->setBold(true)->getColor()->setRGB($sfg);
+            $sh->getRowDimension($r)->setRowHeight(20);
+            $r++;
+        }
+        if (!$dues) { $txt("A{$r}", 'The schedule is made when the money is released.'); $sh->mergeCells("A{$r}:H{$r}"); $r++; }
+        else {
+            $txt("A{$r}", 'Total'); $sh->mergeCells("A{$r}:B{$r}");
+            $txt("C{$r}", $peso($tp)); $txt("D{$r}", $peso($ti)); $txt("E{$r}", $peso($ta)); $txt("G{$r}", $peso($tpd ?? 0));
+            $sh->getStyle("A{$r}:H{$r}")->applyFromArray([
+                'font'    => ['bold' => true],
+                'fill'    => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E0E7FF']],
+                'borders' => ['top' => ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => '1E3A8A']]],
+            ]);
+            $sh->getRowDimension($r)->setRowHeight(22);
+            $r++;
+        }
+        $sh->getStyle("A{$first1}:B" . ($r - 1))->getAlignment()->setHorizontal('center');
+        $sh->getStyle("C{$first1}:G" . ($r - 1))->getAlignment()->setHorizontal('right');
+        $sh->getStyle("H{$first1}:H" . ($r - 1))->getAlignment()->setHorizontal('center');
+        $sh->getStyle("A{$head}:H" . ($r - 1))->getAlignment()->setVertical('center');
+        $sh->getStyle("A{$first1}:H" . ($r - 1))->getFont()->setSize(10);
+        $sh->getStyle("A{$head}:H" . ($r - 1))->getBorders()->getOutline()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+        $sh->getStyle("A{$first1}:H" . ($r - 1))->getBorders()->getHorizontal()->setBorderStyle(Border::BORDER_HAIR)->getColor()->setRGB('E2E8F0');
+        $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
+
+        $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_PORTRAIT)->setFitToWidth(1)->setFitToHeight(0);
+        $sh->getPageMargins()->setTop(0.7)->setBottom(0.6)->setLeft(0.75)->setRight(0.75);
+        return $ss;
+    }
 }

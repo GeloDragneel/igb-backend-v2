@@ -801,7 +801,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/print/purchase-order/{poNumber}', [PrintController::class, 'poPrint']);
     Route::post('/print/purchase-order/{poNumber}/link', [PrintController::class, 'poShareLink']);
     Route::post('/print/purchase-order/{poNumber}/email', [PrintController::class, 'poEmail']);
-
+    Route::get('/print/loan/{id}', [PrintController::class, 'loanPrint'])->whereNumber('id');
+    
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/read', [NotificationController::class, 'read']);
     Route::put('/notifications/read-all', [NotificationController::class, 'readAll']);    
