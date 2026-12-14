@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\AuditAgingController;
 use App\Http\Controllers\Api\ThirdPartyController;
 use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\VatManagementController;
+use App\Http\Controllers\Api\BroadcastController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -908,6 +909,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vat-management/logs', [VatManagementController::class, 'addLog']);
     Route::post('/vat-management/status', [VatManagementController::class, 'setStatus']);
     Route::get('/vat-management/logs/{logId}/files/{fileId}', [VatManagementController::class, 'logFile'])->where(['logId' => '[0-9]+', 'fileId' => '[0-9]+']);
+
+    // inside the auth:sanctum group (staff side)
+    Route::get('/broadcast/billings', [BroadcastController::class, 'billings']);
+    Route::get('/broadcast/messages', [BroadcastController::class, 'messages']);
+    Route::post('/broadcast/send', [BroadcastController::class, 'send']);
+    Route::post('/broadcast/refresh', [BroadcastController::class, 'refresh']);
+    Route::get('/broadcast/templates', [BroadcastController::class, 'templates']);
+    Route::post('/broadcast/templates', [BroadcastController::class, 'templateSave']);
+    Route::put('/broadcast/templates/{id}', [BroadcastController::class, 'templateSave'])->whereNumber('id');
+    Route::delete('/broadcast/templates/{id}', [BroadcastController::class, 'templateDelete'])->whereNumber('id');
+
+    // OUTSIDE the auth group (Brevo calls it; the token in the URL protects it)
+    Route::post('/broadcast/webhook/{token}', [BroadcastController::class, 'webhook']);
 
     require __DIR__ . '/api_messenger.php';
 });

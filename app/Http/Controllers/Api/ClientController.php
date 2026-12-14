@@ -263,9 +263,14 @@ class ClientController extends Controller
             'birthdate'                         => ['nullable', 'date'],
             'civ_stat_id'                       => ['nullable', 'integer'],
             'status_id'                         => ['required', 'integer', 'min:1'],
-            'phone_num'                         => ['required', 'string', 'max:50'],
-            'tell_num'                          => ['nullable', 'string', 'max:50'],
-            'email_address'                     => ['nullable', 'email', 'max:150'],
+            // several each, comma separated: "+63 917 123 4567, +63 918 …" · "a@x.com, b@y.com"
+            'phone_num'                         => ['required', 'string', 'max:500'],
+            'tell_num'                          => ['nullable', 'string', 'max:500'],
+            'email_address'                     => ['nullable', 'string', 'max:500', function ($attr, $value, $fail) {
+                foreach (preg_split('/\s*[,;]\s*/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) as $e) {
+                    if (!filter_var($e, FILTER_VALIDATE_EMAIL)) { $fail("Not a valid email: {$e}"); return; }
+                }
+            }],
             'street'                            => ['required', 'string', 'max:255'],
             'province_id'                       => ['required', 'integer', 'min:1'],
             'city_id'                           => ['required', 'integer', 'min:1'],

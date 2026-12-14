@@ -37,7 +37,7 @@ class LendingFlatCalculator extends LendingCalculator
     public function loanTerms($principal = 0, $type = 'per_month', $rate = 0, $fixed = 0, $terms = 1, $date = null, $frequency = 'monthly', ...$more): array
     {
         if ($type !== self::FLAT) {
-            if ($frequency === 'weekly') abort(422, 'Weekly dues are only for Flat (per due) loans.');
+            // weekly works for every interest type (LendingCalculator::dueDates)
             return parent::loanTerms($principal, $type, $rate, $fixed, $terms, $date, $frequency, ...$more);
         }
 

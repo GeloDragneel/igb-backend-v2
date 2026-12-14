@@ -80,6 +80,12 @@ return [
         'micro'      => env('GODADDY_AMOUNT_MICRO', true),
     ],
     
+    'brevo' => [
+        'key'           => env('BREVO_API_KEY'),
+        'sms_sender'    => env('BREVO_SMS_SENDER', 'IGB'),
+        'webhook_token' => env('BREVO_WEBHOOK_TOKEN'),
+    ],
+
     // where Google / Facebook send the browser back to (the React site)
     'frontend_url' => env('FRONTEND_URL'),
 

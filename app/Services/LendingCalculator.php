@@ -33,6 +33,7 @@ use RuntimeException;
  *   Total payable = principal + interest, split evenly into the dues (last due takes the centavo difference).
  *   monthly dues      : same day every month after release
  *   semi_monthly dues : every payroll cut-off (15th and last day of the month)
+ *   weekly dues       : every 7 days after release, for the weeks inside the term (1 month = 4 dues, 3 months = 12–13)
  *   Payments (payroll or manual) go to the oldest unpaid due: penalty first, then the due.
  *   Penalty = overdue amount × penalty rate per day × days late.
  */
@@ -262,9 +263,14 @@ class LendingCalculator
         ];
     }
 
-    /** monthly: same day each month · semi_monthly: every 15th and month-end after the release */
+    /** monthly: same day each month · semi_monthly: every 15th and month-end after the release · weekly: every 7 days */
     public function dueDates(CarbonImmutable $release, int $termMonths, string $frequency): array
     {
+        if ($frequency === 'weekly') {
+            // the weeks that fit in the term: release → release + term months
+            $weeks = max(1, intdiv((int) $release->diffInDays($release->addMonthsNoOverflow($termMonths)), 7));
+            return array_map(fn ($i) => $release->addDays(7 * $i), range(1, $weeks));
+        }
         if ($frequency !== 'semi_monthly') {
             return array_map(fn ($i) => $release->addMonthsNoOverflow($i), range(1, $termMonths));
         }
