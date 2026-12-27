@@ -833,7 +833,11 @@ class HRManagmentController extends Controller
             'attachment' => ['nullable', 'string', 'max:255'],
         ]);
         $empId = $d['employee_id'] ?? $this->me($request) ?? abort(422, 'No employee linked to your login.');
-        $days = !empty($d['is_half_day']) ? 0.5 : $this->workingDays(Employee::findOrFail($empId), $d['date_from'], $d['date_to']);
+        // BW Birthday Work / FW Fiesta Work: can be on a rest day too (he works on his rest day) → every calendar day counts
+        $isWorkType = in_array(strtoupper((string) LeaveType::whereKey($d['leave_type_id'])->value('code')), ['BW', 'FW'], true);
+        $days = !empty($d['is_half_day']) ? 0.5
+            : ($isWorkType ? (float) (CarbonImmutable::parse($d['date_from'])->diffInDays(CarbonImmutable::parse($d['date_to'])) + 1)
+                           : $this->workingDays(Employee::findOrFail($empId), $d['date_from'], $d['date_to']));
         if ($days <= 0) abort(422, 'There are no working days in that range.');
         $this->checkCredit($empId, (int) $d['leave_type_id'], (int) substr($d['date_from'], 0, 4), $days);
 

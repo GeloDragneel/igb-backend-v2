@@ -217,9 +217,26 @@ class PayrollCalculator
 
         // holiday / rest day premiums on worked days + unworked regular holiday for daily-paid
         $holidayPay = 0.0;
+        // BIRTHDAY / FIESTA WORK: FILED + APPROVED in Manage Leave → File leave (type BW "Birthday Work" / FW "Fiesta Work"),
+        //   on a WORK DAY of his shift and he really worked → double pay (BDAY / FIESTA pay rate 2.00): premium = worked × hourly × (rate − 1)
+        //   worked on his REST DAY too → double (replaces the rest-day premium, not stacked) · not filed / not approved → normal pay
+        //   day off → file BL "Birthday Leave" / FL "Fiesta Leave" (paid leave from the credit, handled with the other paid leave above)
+        $filedWork = [];                                                                // date → BDAY | FIESTA
+        foreach (LeaveRequest::query()->with('leaveType')->where('employee_id', $e->id)->where('status', 'approved')
+                     ->where('date_from', '<=', $to)->where('date_to', '>=', $from)->get() as $l) {
+            $c = strtoupper((string) $l->leaveType?->code);
+            if (!in_array($c, ['BW', 'FW'], true)) continue;
+            for ($d = CarbonImmutable::parse($l->date_from); $d->lessThanOrEqualTo(CarbonImmutable::parse($l->date_to)); $d = $d->addDay()) {
+                $key = $d->toDateString();
+                if ($key < $from || $key > $to) continue;
+                if (($filedWork[$key] ?? null) === 'BDAY') continue;                    // both on one day → paid once (birthday)
+                $filedWork[$key] = $c === 'BW' ? 'BDAY' : 'FIESTA';
+            }
+        }
         $premiumCode = ['rest_day' => 'RD', 'special' => 'SH', 'regular_holiday' => 'RH'];
         foreach ($worked as $a) {
             if (!isset($premiumCode[$a->day_type])) continue;
+            if ($a->day_type === 'rest_day' && isset($filedWork[$a->work_date->format('Y-m-d')])) continue;   // paid as birthday / fiesta below (double, not stacked)
             $code = $premiumCode[$a->day_type];
             $mult = $rates[$code] ?? 1;
             $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
@@ -235,22 +252,6 @@ class PayrollCalculator
                 $line('earning', 'RH_UNWORKED', "Regular holiday {$h->holiday_date->format('M d')}", $daily, 1, $daily);
             }
         }
-        // BIRTHDAY / FIESTA WORK: FILED + APPROVED in Manage Leave → File leave (type BW "Birthday Work" / FW "Fiesta Work"),
-        //   on a WORK DAY of his shift and he really worked → double pay (BDAY / FIESTA pay rate 2.00): premium = worked × hourly × (rate − 1)
-        //   rest day → not counted · not filed / not approved → normal pay
-        //   day off → file BL "Birthday Leave" / FL "Fiesta Leave" (paid leave from the credit, handled with the other paid leave above)
-        $filedWork = [];                                                                // date → BDAY | FIESTA
-        foreach (LeaveRequest::query()->with('leaveType')->where('employee_id', $e->id)->where('status', 'approved')
-                     ->where('date_from', '<=', $to)->where('date_to', '>=', $from)->get() as $l) {
-            $c = strtoupper((string) $l->leaveType?->code);
-            if (!in_array($c, ['BW', 'FW'], true)) continue;
-            for ($d = CarbonImmutable::parse($l->date_from); $d->lessThanOrEqualTo(CarbonImmutable::parse($l->date_to)); $d = $d->addDay()) {
-                $key = $d->toDateString();
-                if ($key < $from || $key > $to) continue;
-                if (($filedWork[$key] ?? null) === 'BDAY') continue;                    // both on one day → paid once (birthday)
-                $filedWork[$key] = $c === 'BW' ? 'BDAY' : 'FIESTA';
-            }
-        }
         $fiestas = $filedWork && \Illuminate\Support\Facades\Schema::hasTable('m_fiesta')
             ? DB::table('m_fiesta')->where('is_active', 1)->whereBetween('fiesta_date', [$from, $to])
                 ->where(fn ($q) => $q->whereNull('company_caid')->orWhere('company_caid', $e->company_caid))
@@ -259,7 +260,7 @@ class PayrollCalculator
         foreach ($worked as $a) {
             $key = $a->work_date->format('Y-m-d');
             $code = $filedWork[$key] ?? null;
-            if (!$code || $a->day_type !== 'regular') continue;                         // only filed + a work day of his shift
+            if (!$code || !in_array($a->day_type, ['regular', 'rest_day'], true)) continue;   // filed · work day or rest day (holiday pays its own)
             $mult = (float) ($rates[$code] ?? 2);
             $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
             $holidayPay += $amt;
