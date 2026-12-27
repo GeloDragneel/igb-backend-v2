@@ -3735,7 +3735,9 @@ private ?string $poLogoTmp = null;
         $ss->getProperties()->setCustomProperty('pdfAsIs', true);
         $sh->setShowGridlines(false);
         $sh->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
-        foreach (['A' => 26, 'B' => 16, 'C' => 4, 'D' => 26, 'E' => 16, 'F' => 2] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+        // foreach (['A' => 26, 'B' => 16, 'C' => 4, 'D' => 26, 'E' => 16, 'F' => 2] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+        // wider value columns: names, periods and ID numbers fit (they were cut off)
+        foreach (['A' => 24, 'B' => 32, 'C' => 3, 'D' => 22, 'E' => 32, 'F' => 2] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
 
         $e = $item->employee;
         $co = $this->payrollCompany($e);
@@ -3750,6 +3752,7 @@ private ?string $poLogoTmp = null;
         // ---------- header ----------
         $txt('A1', $co['name'] ?: 'PAYSLIP'); $sh->mergeCells('A1:C1');
         $sh->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+        $sh->getStyle('A1')->getAlignment()->setWrapText(true)->setVertical('center');
         $txt('A2', $co['address']); $sh->mergeCells('A2:C2');
         $sh->getStyle('A2')->getFont()->setSize(9)->getColor()->setRGB($gray);
         $sh->getStyle('A2')->getAlignment()->setWrapText(true);
@@ -3757,7 +3760,7 @@ private ?string $poLogoTmp = null;
         $sh->getStyle('D1')->getFont()->setBold(true)->setSize(16)->getColor()->setRGB($blue);
         $txt('D2', $run->code); $sh->mergeCells('D2:E2');
         $sh->getStyle('D1:D2')->getAlignment()->setHorizontal('right');
-        $sh->getRowDimension(1)->setRowHeight(24);
+        $sh->getRowDimension(1)->setRowHeight(mb_strlen($co['name']) > 40 ? 38 : 24);
         $sh->getRowDimension(2)->setRowHeight(26);
         $hline('A3:E3');
 
@@ -3778,6 +3781,8 @@ private ?string $poLogoTmp = null;
             $sh->getStyle("B{$r}")->getFont()->setBold(true);
             $sh->getStyle("E{$r}")->getFont()->setBold(true);
             $sh->getStyle("E{$r}")->getAlignment()->setHorizontal('right');
+            $sh->getStyle("B{$r}")->getAlignment()->setHorizontal('left')->setShrinkToFit(true);   // never cut off
+            $sh->getStyle("E{$r}")->getAlignment()->setShrinkToFit(true);
             $sh->getRowDimension($r)->setRowHeight(17);
             $r++;
         }
@@ -3862,8 +3867,9 @@ private ?string $poLogoTmp = null;
         $sh->getStyle("D{$r}")->getAlignment()->setHorizontal('center');
         $sh->getStyle("D{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
 
-        $sh->getStyle("B5:B{$r}")->getAlignment()->setHorizontal('right');
-        $sh->getStyle("E5:E{$r}")->getAlignment()->setHorizontal('right');
+        // amounts right-aligned from the earnings down (the employee info above keeps its own alignment)
+        $sh->getStyle("B{$top}:B{$r}")->getAlignment()->setHorizontal('right');
+        $sh->getStyle("E{$top}:E{$r}")->getAlignment()->setHorizontal('right');
         $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_PORTRAIT)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(1);
         $sh->getPageMargins()->setTop(0.5)->setBottom(0.5)->setLeft(0.6)->setRight(0.6);
     }
