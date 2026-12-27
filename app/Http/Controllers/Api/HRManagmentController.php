@@ -55,6 +55,9 @@ class HRManagmentController extends Controller
 
     const TZ = 'Asia/Manila';
 
+    /** monthly rate = daily rate × 20 days */
+    const DAYS_PER_MONTH = 20;
+
     public function __construct(
         private AttendanceCalculator $attendanceCalc,
         private PayrollCalculator $payrollCalc,
@@ -393,8 +396,11 @@ class HRManagmentController extends Controller
     private function insertSalary(Employee $e, array $d, $me): EmployeeSalary
     {
         $days = (float) ($d['work_days_per_year'] ?? 313);
-        if ($d['salary_type'] === 'monthly') $d['daily_rate'] = $d['daily_rate'] ?? round($d['monthly_rate'] * 12 / $days, 2);
-        if ($d['salary_type'] === 'daily') $d['monthly_rate'] = $d['monthly_rate'] ?? round($d['daily_rate'] * $days / 12, 2);
+        // if ($d['salary_type'] === 'monthly') $d['daily_rate'] = $d['daily_rate'] ?? round($d['monthly_rate'] * 12 / $days, 2);
+        // if ($d['salary_type'] === 'daily') $d['monthly_rate'] = $d['monthly_rate'] ?? round($d['daily_rate'] * $days / 12, 2);
+        // monthly = daily × 20 days · daily = monthly ÷ 20
+        if ($d['salary_type'] === 'monthly') $d['daily_rate'] = $d['daily_rate'] ?? round($d['monthly_rate'] / self::DAYS_PER_MONTH, 2);
+        if ($d['salary_type'] === 'daily') $d['monthly_rate'] = $d['monthly_rate'] ?? round($d['daily_rate'] * self::DAYS_PER_MONTH, 2);
         $row = EmployeeSalary::create($d + [
             'employee_id' => $e->id, 'work_days_per_year' => $days, 'is_default' => false, 'status' => 'approved',
             'approved_by' => $me, 'approved_at' => $this->now(), 'created_by' => $me,
@@ -421,8 +427,8 @@ class HRManagmentController extends Controller
         $d = $request->validate($this->salaryRules());
         DB::transaction(function () use ($row, $d) {
             $days = (float) ($d['work_days_per_year'] ?? $row->work_days_per_year ?? 313);
-            if ($d['salary_type'] === 'monthly') $d['daily_rate'] = round((float) $d['monthly_rate'] * 12 / $days, 2);
-            if ($d['salary_type'] === 'daily') $d['monthly_rate'] = round((float) $d['daily_rate'] * $days / 12, 2);
+            if ($d['salary_type'] === 'monthly') $d['daily_rate'] = round((float) $d['monthly_rate'] / self::DAYS_PER_MONTH, 2);
+            if ($d['salary_type'] === 'daily') $d['monthly_rate'] = round((float) $d['daily_rate'] * self::DAYS_PER_MONTH, 2);
             $makeDefault = !empty($d['is_default']) && !$row->is_default;
             unset($d['is_default']);                              // default is changed only by makeDefaultSalary
             $row->update($d + ['work_days_per_year' => $days, 'allowance' => $d['allowance'] ?? 0]);
@@ -1289,7 +1295,10 @@ class HRManagmentController extends Controller
     {
         $run = PayrollRun::findOrFail($id);
         return response()->json([
-            'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name')->where('payroll_run_id', $id)->get(),
+            // 'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name')->where('payroll_run_id', $id)->get(),
+            // draft / computed: active employees only · approved / released: everyone who was paid
+            'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name')->where('payroll_run_id', $id)
+                ->when(in_array($run->status, ['draft', 'computed'], true), fn ($q) => $q->whereHas('employee', fn ($e) => $e->where('is_active', 1)))->get(),
             'exclusions' => PayrollExclusion::query()->where('payroll_run_id', $id)->get()->keyBy('employee_id'),
         ]);
     }
@@ -1332,7 +1341,15 @@ class HRManagmentController extends Controller
     public function computePayroll(Request $request, int $id)
     {
         $d = $request->validate(['employee_ids' => ['nullable', 'array'], 'employee_ids.*' => ['integer']]);
-        $run = $this->attempt(fn () => $this->payrollCalc->compute(PayrollRun::findOrFail($id), $d['employee_ids'] ?? null));
+        // $run = $this->attempt(fn () => $this->payrollCalc->compute(PayrollRun::findOrFail($id), $d['employee_ids'] ?? null));
+        // active employees only: inactive ones are taken out of the payroll before computing
+        $run = PayrollRun::findOrFail($id);
+        $active = Employee::query()->where('is_active', 1)->pluck('id')->map(fn ($v) => (int) $v)->all();
+        $ids = isset($d['employee_ids']) ? array_values(array_intersect(array_map('intval', $d['employee_ids']), $active)) : $active;
+        if (in_array($run->status, ['draft', 'computed'], true)) {
+            PayrollItem::query()->where('payroll_run_id', $run->id)->whereNotIn('employee_id', $active ?: [0])->get()->each->delete();
+        }
+        $run = $this->attempt(fn () => $this->payrollCalc->compute($run, $ids));
         return response()->json(['message' => 'Payroll computed.', 'run' => $run]);
     }
 
