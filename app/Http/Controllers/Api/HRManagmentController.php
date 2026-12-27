@@ -1643,8 +1643,16 @@ class HRManagmentController extends Controller
             'today' => $inv->status === 'active' ? $this->lending->preview($inv, $today) : null,
         ];
 
-        // ?page= → only that page is read from the database
-        if ($request->filled('page')) return response()->json($this->pageOf($request, $query, $row));
+        // ?page= → only that page is read from the database · totals = ALL the investments of the filter (not only the page)
+        if ($request->filled('page')) {
+            $all = (clone $query)->get()->map($row);
+            $totals = [
+                'invested' => round((float) $all->sum('principal_balance'), 2),
+                'earned'   => round((float) $all->sum(fn ($r) => $r['today'] ? $r['today']['interest_earned'] : $r['total_interest_earned']), 2),
+                'value'    => round((float) $all->sum(fn ($r) => $r['today']['cashout_value'] ?? 0), 2),
+            ];
+            return response()->json($this->pageOf($request, $query, $row) + ['totals' => $totals]);
+        }
         return response()->json($query->get()->map($row));
     }
 
@@ -1881,8 +1889,14 @@ class HRManagmentController extends Controller
         }
         $query->orderByDesc('id');
 
-        // ?page= → only that page is read from the database
-        if ($request->filled('page')) return response()->json($this->pageOf($request, $query));
+        // ?page= → only that page is read from the database · totals = ALL the loans of the filter (not only the page)
+        if ($request->filled('page')) {
+            $t = (clone $query)->reorder()->toBase()
+                ->selectRaw('COALESCE(SUM(principal),0) AS principal, COALESCE(SUM(total_payable),0) AS total_payable, COALESCE(SUM(total_paid),0) AS total_paid, COALESCE(SUM(balance),0) AS balance')
+                ->first();
+            $totals = array_map(fn ($v) => round((float) $v, 2), (array) $t);
+            return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
+        }
         return response()->json($query->limit(1000)->get());
     }
 
