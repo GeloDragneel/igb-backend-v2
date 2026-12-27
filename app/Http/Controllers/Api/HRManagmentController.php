@@ -1506,7 +1506,13 @@ class HRManagmentController extends Controller
 
         $invested = (float) LendingInvestment::query()->sum('total_invested');
         $withdrawn = (float) LendingInvestment::query()->sum('total_cashed_out');
-        $lent = (float) LendingLoan::query()->whereIn('status', $live)->sum('principal');
+        // $lent = (float) LendingLoan::query()->whereIn('status', $live)->sum('principal');
+        // total lent = principal of the dues (same as the Excel dashboard: Σ Monthly Principal of RepaymentSchedule)
+        //   a released loan without dues yet → its principal
+        $lent = (float) DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')
+                ->whereIn('L.status', $live)->sum('S.principal_due')
+            + (float) LendingLoan::query()->whereIn('status', $live)
+                ->whereNotExists(fn ($q) => $q->from('t_lending_loan_schedule as S2')->whereColumn('S2.loan_id', 't_lending_loan.id'))->sum('principal');
 
         $dues = DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')->whereIn('L.status', $live);
         $paid = (clone $dues)->where('S.status', 'paid')

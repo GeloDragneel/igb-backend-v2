@@ -3720,6 +3720,27 @@ private ?string $poLogoTmp = null;
         return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address];
     }
 
+    /** company header picture (logo · name · TIN · address · phones · QR) on top of the payslip / DTR
+        resources/report-templates/payslip-header.png · 5 rows are added on top for it · false = no picture → text header */
+    private function payrollHeader(\PhpOffice\PhpSpreadsheet\Worksheet\Worksheet $sh, int $widthPx): bool
+    {
+        $file = $this->template('payslip-header.png');
+        if (!is_file($file)) return false;
+        [$w, $h] = getimagesize($file) ?: [0, 0];
+        if (!$w) return false;
+        $sh->insertNewRowBefore(1, 5);
+        $heightPx = (int) round($widthPx * $h / $w);
+        $rowPt = round(($heightPx * 0.75 + 6) / 5, 2);                  // 5 rows hold the picture (+ a little space under it)
+        for ($i = 1; $i <= 5; $i++) $sh->getRowDimension($i)->setRowHeight($rowPt);
+        $d = new \PhpOffice\PhpSpreadsheet\Worksheet\Drawing();
+        $d->setName('Header')->setPath($file)->setCoordinates('A1')->setOffsetX(2)->setOffsetY(2);
+        $d->setResizeProportional(true);
+        $d->setWidth($widthPx);
+        $d->setWorksheet($sh);
+        $sh->getStyle('A5:' . $sh->getHighestColumn() . '5')->getBorders()->getBottom()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('111827');
+        return true;
+    }
+
     /** sheet title: unique, max 31 characters */
     private function payrollTitle(string $prefix, $item, int $n): string
     {
@@ -3870,6 +3891,8 @@ private ?string $poLogoTmp = null;
         // amounts right-aligned from the earnings down (the employee info above keeps its own alignment)
         $sh->getStyle("B{$top}:B{$r}")->getAlignment()->setHorizontal('right');
         $sh->getStyle("E{$top}:E{$r}")->getAlignment()->setHorizontal('right');
+        // company header picture on top: the company name / address text (now A6 / A7) is in the picture already
+        if ($this->payrollHeader($sh, 820)) { $sh->setCellValue('A6', ''); $sh->setCellValue('A7', ''); $sh->getRowDimension(6)->setRowHeight(24); }
         $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_PORTRAIT)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(1);
         $sh->getPageMargins()->setTop(0.5)->setBottom(0.5)->setLeft(0.6)->setRight(0.6);
     }
@@ -3997,6 +4020,7 @@ private ?string $poLogoTmp = null;
         }
         */
 
+        if ($this->payrollHeader($sh, 880)) $head += 5;                   // company header picture on top
         $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
         $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(0);
         $sh->getPageMargins()->setTop(0.4)->setBottom(0.4)->setLeft(0.4)->setRight(0.4);
