@@ -56,6 +56,7 @@ use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\VatManagementController;
 use App\Http\Controllers\Api\BroadcastController;
 use App\Http\Controllers\Api\LendingDeductionController;
+use App\Http\Controllers\Api\LeaveCreditPolicyController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -610,7 +611,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/hr/banks/{bankId}', [HR::class, 'updateBank']);
     Route::delete('/hr/banks/{bankId}', [HR::class, 'deleteBank']);
     Route::put('/hr/employees/{id}/leave-credits', [HR::class, 'saveLeaveCredit']);
-    Route::post('/hr/leave-credits/generate', [HR::class, 'generateLeaveCredits']);
+    // Route::post('/hr/leave-credits/generate', [HR::class, 'generateLeaveCredits']);
     
     // ---------- Attendance ----------
     Route::get('/hr/attendance', [HR::class, 'attendance']);
@@ -936,6 +937,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lending/deductions', [LendingDeductionController::class, 'store']);
     Route::delete('/lending/deductions/{id}', [LendingDeductionController::class, 'destroy'])->whereNumber('id');
     Route::put('/lending/deductions/{id}', [LendingDeductionController::class, 'update'])->whereNumber('id');
+
+    Route::post('/hr/leave-credits/generate', [LeaveCreditPolicyController::class, 'generate']);
 
     require __DIR__ . '/api_messenger.php';
 });
