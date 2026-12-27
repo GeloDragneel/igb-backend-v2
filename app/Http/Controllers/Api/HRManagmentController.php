@@ -413,6 +413,28 @@ class HRManagmentController extends Controller
         return response()->json(['message' => 'Default salary updated.']);
     }
 
+    /* PUT /hr/salaries/{id}   fix a saved rate (wrong amount / date / description) · the default rate also updates m_employee */
+    public function updateSalary(Request $request, int $id)
+    {
+        $row = EmployeeSalary::findOrFail($id);
+        $this->guardEmployee($request, (int) $row->employee_id);
+        $d = $request->validate($this->salaryRules());
+        DB::transaction(function () use ($row, $d) {
+            $days = (float) ($d['work_days_per_year'] ?? $row->work_days_per_year ?? 313);
+            if ($d['salary_type'] === 'monthly') $d['daily_rate'] = round((float) $d['monthly_rate'] * 12 / $days, 2);
+            if ($d['salary_type'] === 'daily') $d['monthly_rate'] = round((float) $d['daily_rate'] * $days / 12, 2);
+            $makeDefault = !empty($d['is_default']) && !$row->is_default;
+            unset($d['is_default']);                              // default is changed only by makeDefaultSalary
+            $row->update($d + ['work_days_per_year' => $days, 'allowance' => $d['allowance'] ?? 0]);
+            if ($makeDefault) {
+                $this->makeDefaultSalary($row->fresh());
+            } elseif ($row->is_default) {
+                Employee::query()->whereKey($row->employee_id)->update(['salary_month' => $row->monthly_rate, 'salary_day' => $row->daily_rate]);
+            }
+        });
+        return response()->json(['message' => 'Salary updated.', 'salary' => $row->fresh()]);
+    }
+
     private function makeDefaultSalary(EmployeeSalary $row): void
     {
         $from = CarbonImmutable::parse($row->effective_from, self::TZ);
@@ -1411,12 +1433,17 @@ class HRManagmentController extends Controller
 
         $base = fn () => DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id');
 
+        // cash received = every payment recorded (manual + payroll, partial ones too), not only the dues fully paid
+        $received = (float) DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
+            ->whereIn('L.status', $live)->sum('P.amount');
+
         $r = fn ($v) => round((float) $v, 2);
         return response()->json([
             'as_of'               => $today,
             'capital'             => $r($invested + $paid->interest),
             'total_investment'    => $r($invested),
-            'cash_balance'        => $r($invested + $paid->amount - $lent - $withdrawn),
+            // 'cash_balance'        => $r($invested + $paid->amount - $lent - $withdrawn),
+            'cash_balance'        => $r($invested + $received - $lent - $withdrawn),
             'withdrawal'          => $r($withdrawn),
             'total_lent'          => $r($lent),
             'total_collected'     => $r($paid->amount),
@@ -1802,7 +1829,18 @@ class HRManagmentController extends Controller
         $setting = !empty($d['lending_setting_id']) ? LendingSetting::find($d['lending_setting_id']) : null;
         if ($setting && $d['principal'] < (float) $setting->min_amount) abort(422, 'Below the minimum amount of ' . number_format($setting->min_amount, 2) . '.');
         if ($setting && $setting->max_amount && $d['principal'] > (float) $setting->max_amount) abort(422, 'Above the maximum amount of ' . number_format($setting->max_amount, 2) . '.');
-        if ($setting && $setting->max_term_months && $d['term_months'] > $setting->max_term_months) abort(422, "Longest term is {$setting->max_term_months} month(s).");
+        // if ($setting && $setting->max_term_months && $d['term_months'] > $setting->max_term_months) abort(422, "Longest term is {$setting->max_term_months} month(s).");
+        // term_months is the NUMBER OF DUES for flat / weekly / twice-a-month loans → compare in months (22 weekly dues ≈ 5.1 months)
+        if ($setting && $setting->max_term_months) {
+            $freq = $d['due_frequency'] ?? 'monthly';
+            $type = $d['interest_type'] ?? $setting->interest_type;
+            $n = (int) $d['term_months'];
+            $months = ($type === 'flat' || $freq === 'weekly') ? match ($freq) { 'weekly' => $n * 7 / 30.4375, 'semi_monthly' => $n / 2, default => $n } : $n;
+            if ($months > (float) $setting->max_term_months + 0.01) {
+                $label = ['weekly' => 'weekly', 'semi_monthly' => 'twice-a-month', 'monthly' => 'monthly'][$freq] ?? $freq;
+                abort(422, "{$setting->name}: longest term is {$setting->max_term_months} month(s). This loan is " . round($months, 1) . " month(s) ({$n} {$label} dues).");
+            }
+        }
         $member = $this->memberFrom($request);
         $loan = $this->attempt(fn () => $this->lending->applyLoan($member, $d, $this->me($request)));
         return response()->json(['message' => "Loan {$loan->reference_no} filed.", 'loan' => $loan]);
@@ -1950,6 +1988,27 @@ class HRManagmentController extends Controller
         $set = ['total_paid' => round($total, 2), 'balance' => $balance, 'updated_at' => now()];
         if (in_array($loan->status, ['released', 'paid'], true)) $set['status'] = $balance <= 0.01 ? 'paid' : 'released';
         DB::table('t_lending_loan')->where('id', $loanId)->update($set);
+    }
+
+    /* PUT /lending/payments/{id}   fix a manual payment: { payment_date, or_number, remarks }
+       the amount stays · the dues are filled again by date (resyncLoan), so a due's paid date follows the new date */
+    public function updateLoanPayment(Request $request, int $id)
+    {
+        $d = $request->validate([
+            'payment_date' => ['required', 'date'],
+            'or_number' => ['nullable', 'string', 'max:50'], 'remarks' => ['nullable', 'string', 'max:255'],
+        ]);
+        $pay = DB::table('t_lending_loan_payment')->where('id', $id)->first();
+        abort_unless($pay, 404, 'Payment not found.');
+        if (($pay->source ?? null) === 'payroll') abort(422, 'This payment came from payroll. Change it in Payroll.');
+        DB::transaction(function () use ($pay, $d) {
+            DB::table('t_lending_loan_payment')->where('id', $pay->id)->update([
+                'payment_date' => $d['payment_date'], 'or_number' => $d['or_number'] ?? null, 'remarks' => $d['remarks'] ?? null,
+                'updated_at' => now(),
+            ]);
+            $this->resyncLoan((int) $pay->loan_id);
+        });
+        return response()->json(['message' => 'Payment updated.', 'loan' => LendingLoan::with('schedules', 'payments')->find($pay->loan_id)]);
     }
 
     public function payLoan(Request $request, int $id)

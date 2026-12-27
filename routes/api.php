@@ -681,7 +681,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lending/cashout-batch', [HR::class, 'cashoutBatch']);
     Route::get('/lending/config', [HR::class, 'lendingConfigGet']);
     Route::put('/lending/config', [HR::class, 'lendingConfigSave']);
-        
+    Route::put('/hr/salaries/{id}', [HR::class, 'updateSalary']);
+    Route::put('/lending/payments/{id}', [HR::class, 'updateLoanPayment']);
+
     // ---------- My profile (the logged-in staff) → ProfileController ----------
     // add at the top of routes/api.php:  use App\Http\Controllers\Api\ProfileController;
     Route::get('/hr/my-profile', [ProfileController::class, 'myProfile']);
