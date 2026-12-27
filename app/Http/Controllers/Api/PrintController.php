@@ -3905,7 +3905,10 @@ private ?string $poLogoTmp = null;
         $ss->getProperties()->setCustomProperty('pdfAsIs', true);
         $sh->setShowGridlines(false);
         $sh->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(9);
-        foreach (['A' => 13, 'B' => 14, 'C' => 8, 'D' => 8, 'E' => 8, 'F' => 8, 'G' => 8, 'H' => 9, 'I' => 10, 'J' => 9, 'K' => 9, 'L' => 22] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+        // wider SHIFT column (the shift name was cut off)
+        // foreach (['A' => 13, 'B' => 24, 'C' => 8, 'D' => 8, 'E' => 8, 'F' => 8, 'G' => 8, 'H' => 9, 'I' => 11, 'J' => 9, 'K' => 10, 'L' => 20] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+        // wider than the paper on purpose: "fit to 1 page wide" then scales it to exactly the page width (full width, room in every column)
+        foreach (['A' => 22, 'B' => 36, 'C' => 13, 'D' => 13, 'E' => 13, 'F' => 13, 'G' => 12, 'H' => 13, 'I' => 15, 'J' => 13, 'K' => 14, 'L' => 30] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
 
         $e = $item->employee;
         $txt = fn (string $cell, $v) => $sh->setCellValueExplicit($cell, (string) $v, DataType::TYPE_STRING);
@@ -3941,9 +3944,12 @@ private ?string $poLogoTmp = null;
         foreach (['DATE', 'SHIFT', 'AM IN', 'AM OUT', 'PM IN', 'PM OUT', 'ABSENT', 'LATE (min)', 'UNDERTIME (min)', 'NIGHT DIFF (h)', 'OVERTIME (h)', 'REMARKS'] as $c => $t) {
             $txt(Coordinate::stringFromColumnIndex($c + 1) . $r, $t);
         }
+        // table head: dark blue, white text (same look as the payslip)
         $sh->getStyle("A{$r}:L{$r}")->applyFromArray([
-            'font' => ['bold' => true, 'size' => 8], 'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
-            'borders' => ['top' => ['borderStyle' => Border::BORDER_THIN], 'bottom' => ['borderStyle' => Border::BORDER_THIN]],
+            'font' => ['bold' => true, 'size' => 8, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3A8A']],
+            'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '1E3A8A']]],
         ]);
         $sh->getRowDimension($r)->setRowHeight(26);
         $r++;
@@ -3980,18 +3986,43 @@ private ?string $poLogoTmp = null;
             $num("G{$r}", $absent); $num("H{$r}", $late); $num("I{$r}", $under); $num("J{$r}", $nd); $num("K{$r}", $otH);
             $txt("L{$r}", trim($remark));
             $tAbsent += $absent; $tLate += $late; $tUnder += $under; $tNd += $nd; $tOt += $otH;
-            if ($type !== 'regular' || $hol) $sh->getStyle("A{$r}:L{$r}")->getFont()->getColor()->setRGB('6B7280');
-            $sh->getStyle("A{$r}:L{$r}")->getBorders()->getBottom()->setBorderStyle(Border::BORDER_HAIR)->getColor()->setRGB('CBD5E1');
+            // day off / holiday: gray row · work days: white / light blue stripes · absent: red number
+            if ($type !== 'regular' || $hol) {
+                $sh->getStyle("A{$r}:L{$r}")->getFont()->getColor()->setRGB('6B7280');
+                $sh->getStyle("A{$r}:L{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F1F5F9');
+            } elseif (($r - $first) % 2) {
+                $sh->getStyle("A{$r}:L{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F8FAFF');
+            }
+            if ($absent) $sh->getStyle("G{$r}")->getFont()->setBold(true)->getColor()->setRGB('B91C1C');
+            if ($late > 0) $sh->getStyle("H{$r}")->getFont()->getColor()->setRGB('C2410C');
+            $sh->getRowDimension($r)->setRowHeight(21);
             $r++;
         }
         $txt("A{$r}", 'TOTAL'); $sh->mergeCells("A{$r}:F{$r}");
         $num("G{$r}", $tAbsent); $num("H{$r}", $tLate); $num("I{$r}", $tUnder); $num("J{$r}", $tNd); $num("K{$r}", $tOt);
-        $sh->getStyle("A{$r}:L{$r}")->getFont()->setBold(true);
-        $sh->getStyle("A{$r}:L{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_THIN);
+        $sh->getStyle("A{$r}:L{$r}")->applyFromArray([
+            'font' => ['bold' => true],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E0E7FF']],
+        ]);
+        $sh->getRowDimension($r)->setRowHeight(19);
+        // grid on every cell, thick line above the total, outline around the table
+        $sh->getStyle("A{$first}:L{$r}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+        $sh->getStyle("A{$r}:L{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('1E3A8A');
+        $sh->getStyle("A{$head}:L{$r}")->getBorders()->getOutline()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('1E3A8A');
+        $sh->getStyle("A{$first}:L{$r}")->getAlignment()->setVertical('center');
         $sh->getStyle("C{$first}:K{$r}")->getAlignment()->setHorizontal('center');
-        $sh->getStyle("G{$first}:G{$r}")->getNumberFormat()->setFormatCode('0.##');
-        $sh->getStyle("H{$first}:I{$r}")->getNumberFormat()->setFormatCode('0');
-        $sh->getStyle("J{$first}:K{$r}")->getNumberFormat()->setFormatCode('0.00');
+        $sh->getStyle("A{$r}")->getAlignment()->setHorizontal('right');
+        // a little space inside the cells: text columns indented, bigger font
+        // indent only works with an explicit left alignment (LibreOffice ignores it otherwise)
+        $sh->getStyle("A{$first}:B" . ($r - 1))->getAlignment()->setHorizontal('left')->setIndent(1);
+        $sh->getStyle("L{$first}:L" . ($r - 1))->getAlignment()->setHorizontal('left')->setIndent(1);
+        $sh->getStyle("A{$first}:L{$r}")->getFont()->setSize(10);
+        $sh->getStyle("A{$head}:L{$head}")->getFont()->setSize(9);
+        $sh->getRowDimension($head)->setRowHeight(30);
+        // zeros are left blank so the numbers that matter stand out
+        $sh->getStyle("G{$first}:G{$r}")->getNumberFormat()->setFormatCode('0.##;-0.##;""');
+        $sh->getStyle("H{$first}:I{$r}")->getNumberFormat()->setFormatCode('0;-0;""');
+        $sh->getStyle("J{$first}:K{$r}")->getNumberFormat()->setFormatCode('0.00;-0.00;""');
         $r += 2;
 
         // ---------- pay summary: removed (the payslip has the pay) ----------
@@ -4020,7 +4051,7 @@ private ?string $poLogoTmp = null;
         }
         */
 
-        if ($this->payrollHeader($sh, 880)) $head += 5;                   // company header picture on top
+        if ($this->payrollHeader($sh, 1400)) $head += 5;                   // company header picture on top
         $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
         $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(0);
         $sh->getPageMargins()->setTop(0.4)->setBottom(0.4)->setLeft(0.4)->setRight(0.4);
