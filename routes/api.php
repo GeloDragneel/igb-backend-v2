@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\VatManagementController;
 use App\Http\Controllers\Api\BroadcastController;
 use App\Http\Controllers\Api\LendingDeductionController;
 use App\Http\Controllers\Api\LeaveCreditPolicyController;
+use App\Http\Controllers\Api\FiestaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -939,6 +940,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/lending/deductions/{id}', [LendingDeductionController::class, 'update'])->whereNumber('id');
 
     Route::post('/hr/leave-credits/generate', [LeaveCreditPolicyController::class, 'generate']);
+
+    Route::get('/hr/fiestas', [FiestaController::class, 'index']);
+    Route::post('/hr/fiestas', [FiestaController::class, 'save']);
+    Route::put('/hr/fiestas/{id}', [FiestaController::class, 'save'])->whereNumber('id');
+    Route::delete('/hr/fiestas/{id}', [FiestaController::class, 'destroy'])->whereNumber('id');
 
     require __DIR__ . '/api_messenger.php';
 });

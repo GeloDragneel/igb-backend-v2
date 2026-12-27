@@ -235,6 +235,36 @@ class PayrollCalculator
                 $line('earning', 'RH_UNWORKED', "Regular holiday {$h->holiday_date->format('M d')}", $daily, 1, $daily);
             }
         }
+        // BIRTHDAY / FIESTA WORK: filed + APPROVED (leave types BW "Birthday Work" / FW "Fiesta Work") on a WORK DAY of the shift,
+        //   and he really worked that day → double pay (BDAY / FIESTA pay rate, 2.00): premium = worked × hourly × (rate − 1)
+        //   rest day → not counted · not filed / not approved → normal pay · not worked → absent, or the Birthday / Fiesta Leave filed
+        $filedWork = [];                                                                // date → BDAY | FIESTA
+        foreach (LeaveRequest::query()->with('leaveType')->where('employee_id', $e->id)->where('status', 'approved')
+                     ->where('date_from', '<=', $to)->where('date_to', '>=', $from)->get() as $l) {
+            $c = strtoupper((string) $l->leaveType?->code);
+            if (!in_array($c, ['BW', 'FW'], true)) continue;
+            for ($d = CarbonImmutable::parse($l->date_from); $d->lessThanOrEqualTo(CarbonImmutable::parse($l->date_to)); $d = $d->addDay()) {
+                $key = $d->toDateString();
+                if ($key < $from || $key > $to) continue;
+                if (($filedWork[$key] ?? null) === 'BDAY') continue;                    // both on one day → paid once (birthday)
+                $filedWork[$key] = $c === 'BW' ? 'BDAY' : 'FIESTA';
+            }
+        }
+        $fiestas = $filedWork && \Illuminate\Support\Facades\Schema::hasTable('m_fiesta')
+            ? DB::table('m_fiesta')->where('is_active', 1)->whereBetween('fiesta_date', [$from, $to])
+                ->where(fn ($q) => $q->whereNull('company_caid')->orWhere('company_caid', $e->company_caid))
+                ->get(['fiesta_date', 'name'])->keyBy(fn ($f) => CarbonImmutable::parse($f->fiesta_date)->toDateString())
+            : collect();
+        foreach ($worked as $a) {
+            $key = $a->work_date->format('Y-m-d');
+            $code = $filedWork[$key] ?? null;
+            if (!$code || $a->day_type !== 'regular') continue;                         // only filed + a work day of his shift
+            $mult = (float) ($rates[$code] ?? 2);
+            $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
+            $holidayPay += $amt;
+            $label = $code === 'BDAY' ? 'Birthday work' : ('Fiesta work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
+            $line('earning', $code, "{$label} {$a->work_date->format('M d')}", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
+        }
         $holidayPay = round($holidayPay, 2);
 
         // overtime (approved)
