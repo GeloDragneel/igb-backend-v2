@@ -335,10 +335,23 @@ class HRManagmentController extends Controller
             'shift'         => $shift,
             'shift_is_default' => !$e->shift_id,
             'shift_history' => EmployeeShiftLog::query()->with('shift:id,code,name')->where('employee_id', $id)->orderByDesc('effective_from')->orderByDesc('id')->get(),
-            'salaries'      => EmployeeSalary::query()->where('employee_id', $id)->orderByDesc('effective_from')->orderByDesc('id')->get(),
+            // 'salaries'      => EmployeeSalary::query()->where('employee_id', $id)->orderByDesc('effective_from')->orderByDesc('id')->get(),
+            'salaries'      => $this->salariesWithAllowances($id),
             'banks'         => EmployeeBank::query()->where('employee_id', $id)->orderByDesc('is_default')->get(),
             'leave_credits' => EmployeeLeaveCredit::query()->with('leaveType:id,code,name')->where('employee_id', $id)->where('year', $year)->get(),
         ]);
+    }
+
+    /** salary history of an employee, each rate with its allowances */
+    private function salariesWithAllowances(int $empId)
+    {
+        $rows = EmployeeSalary::query()->where('employee_id', $empId)->orderByDesc('effective_from')->orderByDesc('id')->get();
+        $alw = Schema::hasTable(self::SALARY_ALLOWANCES)
+            ? DB::table(self::SALARY_ALLOWANCES . ' as A')->leftJoin('m_payroll_cutoff as C', 'C.id', '=', 'A.cutoff_id')
+                ->whereIn('A.salary_id', $rows->pluck('id')->all() ?: [0])->orderBy('A.id')
+                ->get(['A.id', 'A.salary_id', 'A.name', 'A.amount', 'A.cutoff_id', 'C.code as cutoff_code'])->groupBy('salary_id')
+            : collect();
+        return $rows->map(fn ($r) => $r->toArray() + ['allowances' => array_values(($alw[$r->id] ?? collect())->all())]);
     }
 
     /* PUT /hr/employees/{id}/shift   { shift_id (null = default shift), effective_from, reason } */
@@ -390,7 +403,56 @@ class HRManagmentController extends Controller
             "{$p}allowance" => ['nullable', 'numeric', 'min:0'], "{$p}work_days_per_year" => ['nullable', 'numeric', 'min:200', 'max:366'],
             "{$p}description" => ['nullable', 'string', 'max:150'], "{$p}reason" => ['nullable', 'string', 'max:255'],
             "{$p}effective_from" => ['required', 'date'], "{$p}is_default" => ['boolean'],
+            // company pays the employee share (not deducted from the employee)
+            "{$p}hours_per_day" => ['nullable', 'numeric', 'min:1', 'max:24'],   // hourly rate = daily rate ÷ hours per day (8, 9 …)
+            "{$p}exempt_sss" => ['boolean'], "{$p}exempt_philhealth" => ['boolean'], "{$p}exempt_pagibig" => ['boolean'],
+            // allowances: meal, fuel, transportation … · amount per payroll · cutoff_id null = every cut-off
+            "{$p}allowances" => ['nullable', 'array', 'max:20'],
+            "{$p}allowances.*.name" => ['required', 'string', 'max:50'],
+            "{$p}allowances.*.amount" => ['required', 'numeric', 'min:0'],
+            "{$p}allowances.*.cutoff_id" => ['nullable', 'integer', 'exists:m_payroll_cutoff,id'],
         ];
+    }
+
+    /** table of the allowances of a salary rate */
+    const SALARY_ALLOWANCES = 't_employee_salary_allowance';
+    const EXEMPT_COLS = ['exempt_sss', 'exempt_philhealth', 'exempt_pagibig'];
+
+    /** takes the allowances + exempt boxes out of the salary input (they are saved by saveSalaryExtras) */
+    private function salaryExtras(array &$d): array
+    {
+        $x = ['allowances' => array_key_exists('allowances', $d) ? ($d['allowances'] ?? []) : null, 'exempt' => []];
+        foreach (self::EXEMPT_COLS as $c) {
+            if (array_key_exists($c, $d)) $x['exempt'][$c] = (bool) $d[$c];
+            unset($d[$c]);
+        }
+        unset($d['allowances']);
+        if (array_key_exists('hours_per_day', $d)) $x['exempt']['hours_per_day'] = (float) ($d['hours_per_day'] ?: 8);
+        unset($d['hours_per_day']);
+        return $x;
+    }
+
+    /** saves the allowances + exempt boxes of a salary rate · allowance (per month) = what the cut-offs pay in a month */
+    private function saveSalaryExtras(EmployeeSalary $row, array $x): void
+    {
+        $table = (new EmployeeSalary)->getTable();
+        $cols = array_filter($x['exempt'], fn ($v, $c) => Schema::hasColumn($table, $c), ARRAY_FILTER_USE_BOTH);   // only columns that exist
+        if ($cols) DB::table($table)->where('id', $row->id)->update($cols);
+        if ($x['allowances'] === null || !Schema::hasTable(self::SALARY_ALLOWANCES)) return;
+        DB::table(self::SALARY_ALLOWANCES)->where('salary_id', $row->id)->delete();
+        $now = now();
+        $perMonth = 0.0;
+        $cutoffs = max(1, (int) PayrollCutoff::query()->where('is_active', true)->count());
+        foreach ($x['allowances'] as $a) {
+            $amt = round((float) $a['amount'], 2);
+            if ($amt <= 0 || trim((string) $a['name']) === '') continue;
+            DB::table(self::SALARY_ALLOWANCES)->insert([
+                'salary_id' => $row->id, 'employee_id' => $row->employee_id, 'name' => trim((string) $a['name']), 'amount' => $amt,
+                'cutoff_id' => $a['cutoff_id'] ?? null, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $perMonth += empty($a['cutoff_id']) ? $amt * $cutoffs : $amt;   // every cut-off = paid in each cut-off of the month
+        }
+        DB::table($table)->where('id', $row->id)->update(['allowance' => round($perMonth, 2)]);
     }
 
     private function insertSalary(Employee $e, array $d, $me): EmployeeSalary
@@ -401,10 +463,12 @@ class HRManagmentController extends Controller
         // monthly = daily × 20 days · daily = monthly ÷ 20
         if ($d['salary_type'] === 'monthly') $d['daily_rate'] = $d['daily_rate'] ?? round($d['monthly_rate'] / self::DAYS_PER_MONTH, 2);
         if ($d['salary_type'] === 'daily') $d['monthly_rate'] = $d['monthly_rate'] ?? round($d['daily_rate'] * self::DAYS_PER_MONTH, 2);
+        $extras = $this->salaryExtras($d);
         $row = EmployeeSalary::create($d + [
             'employee_id' => $e->id, 'work_days_per_year' => $days, 'is_default' => false, 'status' => 'approved',
             'approved_by' => $me, 'approved_at' => $this->now(), 'created_by' => $me,
         ]);
+        $this->saveSalaryExtras($row, $extras);
         if (!empty($d['is_default']) || !EmployeeSalary::query()->where('employee_id', $e->id)->where('is_default', true)->exists()) {
             $this->makeDefaultSalary($row);
         }
@@ -431,7 +495,9 @@ class HRManagmentController extends Controller
             if ($d['salary_type'] === 'daily') $d['monthly_rate'] = round((float) $d['daily_rate'] * self::DAYS_PER_MONTH, 2);
             $makeDefault = !empty($d['is_default']) && !$row->is_default;
             unset($d['is_default']);                              // default is changed only by makeDefaultSalary
+            $extras = $this->salaryExtras($d);
             $row->update($d + ['work_days_per_year' => $days, 'allowance' => $d['allowance'] ?? 0]);
+            $this->saveSalaryExtras($row, $extras);
             if ($makeDefault) {
                 $this->makeDefaultSalary($row->fresh());
             } elseif ($row->is_default) {

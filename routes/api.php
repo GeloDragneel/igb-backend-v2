@@ -804,7 +804,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/print/purchase-order/{poNumber}/link', [PrintController::class, 'poShareLink']);
     Route::post('/print/purchase-order/{poNumber}/email', [PrintController::class, 'poEmail']);
     Route::get('/print/loan/{id}', [PrintController::class, 'loanPrint'])->whereNumber('id');
-    
+    Route::get('/print/payslip', [PrintController::class, 'payslipPrint']);
+    Route::get('/print/dtr', [PrintController::class, 'dtrPrint']);
+    Route::post('/print/payslip/email', [PrintController::class, 'payslipEmail']);
+
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/read', [NotificationController::class, 'read']);
     Route::put('/notifications/read-all', [NotificationController::class, 'readAll']);    

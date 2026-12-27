@@ -3608,4 +3608,391 @@ private ?string $poLogoTmp = null;
         $sh->getPageMargins()->setTop(0.7)->setBottom(0.6)->setLeft(0.75)->setRight(0.75);
         return $ss;
     }
+
+    /* ======================= HR → Payroll → Payslip / DTR =======================
+       GET  /api/print/payslip?run={runId}&items=1,2,3   → PAYSLIP-{code}.pdf   (one page per employee)
+       GET  /api/print/dtr?run={runId}&items=1,2,3       → DTR-{code}.pdf       (one page per employee)
+       POST /api/print/payslip/email   { run, items: [..] }
+            → each employee gets HIS OWN payslip PDF at the email on his profile (m_employee.email_address),
+              sent with the app mailer (Brevo) · no email = skipped */
+    public function payslipPrint(Request $request)
+    {
+        return $this->payrollPdf($request, 'payslip');
+    }
+
+    public function dtrPrint(Request $request)
+    {
+        return $this->payrollPdf($request, 'dtr');
+    }
+
+    public function payslipEmail(Request $request)
+    {
+        @set_time_limit(900);
+        $kind = $request->input('kind') === 'dtr' ? 'dtr' : 'payslip';     // Email payslip · Email DTR (separate)
+        $label = $kind === 'dtr' ? 'DTR' : 'Payslip';
+        try {
+            [$run, $items] = $this->payrollItems($request);
+            $sent = []; $skipped = []; $failed = [];
+            foreach ($items as $item) {
+                $e = $item->employee;
+                $name = trim(($e->last_name ?? '') . ', ' . ($e->first_name ?? ''), ', ');
+                $to = trim((string) ($e->email_address ?? ''));
+                if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) { $skipped[] = $name; continue; }
+                $pdf = null;
+                try {
+                    $ss = new Spreadsheet();
+                    $ss->removeSheetByIndex(0);
+                    $kind === 'dtr' ? $this->dtrSheet($ss, $run, $item, 0) : $this->payslipSheet($ss, $run, $item, 0);
+                    $pdf = $this->poToPdf($ss);
+                    $file = strtoupper($kind) . '-' . $run->code . '-' . preg_replace('/[^A-Za-z0-9]+/', '_', $name) . '.pdf';
+                    $period = \Carbon\Carbon::parse($run->period_from)->format('M d') . ' – ' . \Carbon\Carbon::parse($run->period_to)->format('M d, Y');
+                    $body = 'Hi ' . trim((string) ($e->first_name ?? '')) . ",\n\n"
+                        . "Attached is your " . ($kind === 'dtr' ? 'daily time record (DTR)' : 'payslip') . " for {$run->code} ({$period}), pay date " . \Carbon\Carbon::parse($run->pay_date)->format('M d, Y') . ".\n\n"
+                        . "Please keep it private. If something is wrong, tell HR.\n";
+                    \Illuminate\Support\Facades\Mail::raw($body, function ($m) use ($to, $run, $period, $pdf, $file, $label) {
+                        $m->to($to)->subject("{$label} {$run->code} · {$period}")->attach($pdf, ['as' => $file, 'mime' => 'application/pdf']);
+                    });
+                    $sent[] = $name;
+                } catch (\Throwable $x) {
+                    report($x);
+                    $failed[] = $name . ' (' . mb_substr($x->getMessage(), 0, 180) . ')';   // the reason, so it can be fixed
+                } finally {
+                    if ($pdf) @unlink($pdf);
+                }
+            }
+            $msg = count($sent) . ' ' . $label . '(s) sent.'
+                . ($skipped ? ' No email: ' . implode('; ', $skipped) . '.' : '')
+                . ($failed ? ' Not sent: ' . implode('; ', $failed) . '.' : '');
+            return response()->json(['message' => $msg, 'sent' => $sent, 'skipped' => $skipped, 'failed' => $failed]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Payslips not sent: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /** the run + the ticked payroll items (employee A → Z) */
+    private function payrollItems(Request $request): array
+    {
+        $d = $request->validate(['run' => ['required', 'integer'], 'items' => ['required']]);
+        $ids = is_array($d['items']) ? $d['items'] : explode(',', (string) $d['items']);
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        abort_if(!$ids, 422, 'Tick at least one employee.');
+        $run = \App\Models\PayrollRun::findOrFail($d['run']);
+        $items = \App\Models\PayrollItem::with('employee', 'lines')->where('payroll_run_id', $run->id)->whereIn('id', $ids)->get()
+            ->sortBy(fn ($i) => mb_strtolower(($i->employee->last_name ?? '') . ' ' . ($i->employee->first_name ?? '')))->values();
+        abort_if($items->isEmpty(), 404, 'No payslip found for the ticked employees.');
+        return [$run, $items];
+    }
+
+    private function payrollPdf(Request $request, string $kind)
+    {
+        try {
+            [$run, $items] = $this->payrollItems($request);
+            $ss = new Spreadsheet();
+            $ss->removeSheetByIndex(0);
+            foreach ($items as $n => $item) {
+                $kind === 'dtr' ? $this->dtrSheet($ss, $run, $item, $n) : $this->payslipSheet($ss, $run, $item, $n);
+            }
+            $pdf = $this->poToPdf($ss);
+            return response()->download($pdf, strtoupper($kind) . '-' . $run->code . '.pdf', ['Content-Type' => 'application/pdf'], 'inline')
+                ->deleteFileAfterSend(true);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => strtoupper($kind) . ' print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /** company of the employee (m_client_account) → name + address */
+    private function payrollCompany($e): array
+    {
+        $a = !empty($e->company_caid) ? \Illuminate\Support\Facades\DB::table('m_client_account')->where('id', $e->company_caid)->first() : null;
+        if (!$a) return ['name' => '', 'address' => ''];
+        $address = collect([
+            $a->street ?? null,
+            $this->poPlace('m_barangay', $a->brgy_id ?? null, ['barangay', 'name', 'description']),
+            $this->poPlace('m_city_mun', $a->city_id ?? null, ['city_mun', 'citymun', 'name', 'description']),
+            $this->poPlace('m_province', $a->province_id ?? null, ['province', 'name', 'description']),
+        ])->map(fn ($x) => trim((string) $x))->filter()->implode(', ');
+        return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address];
+    }
+
+    /** sheet title: unique, max 31 characters */
+    private function payrollTitle(string $prefix, $item, int $n): string
+    {
+        $last = preg_replace('/[^A-Za-z0-9 ]/', '', (string) ($item->employee->last_name ?? 'Emp'));
+        return mb_substr(($n + 1) . " {$prefix} {$last}", 0, 31);
+    }
+
+    /* ---------- PAYSLIP — columns A..F, A4 portrait ---------- */
+    private function payslipSheet(Spreadsheet $ss, $run, $item, int $n): void
+    {
+        $sh = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($ss, $this->payrollTitle('Payslip', $item, $n));
+        $ss->addSheet($sh);
+        $ss->getProperties()->setCustomProperty('pdfAsIs', true);
+        $sh->setShowGridlines(false);
+        $sh->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
+        foreach (['A' => 26, 'B' => 16, 'C' => 4, 'D' => 26, 'E' => 16, 'F' => 2] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+
+        $e = $item->employee;
+        $co = $this->payrollCompany($e);
+        $txt = fn (string $cell, $v) => $sh->setCellValueExplicit($cell, (string) $v, DataType::TYPE_STRING);
+        $num = fn (string $cell, $v) => $sh->setCellValue($cell, round((float) $v, 2));
+        $money = '#,##0.00';
+        $gray = '6B7280'; $line = 'D1D5DB'; $blue = '1E3A8A';
+        $hline = fn (string $range) => $sh->getStyle($range)->getBorders()->getBottom()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB($line);
+        $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('M d, Y') : '';
+        $name = strtoupper(trim(($e->last_name ?? '') . ', ' . ($e->first_name ?? '') . ' ' . ($e->middle_name ?? ''), ', '));
+
+        // ---------- header ----------
+        $txt('A1', $co['name'] ?: 'PAYSLIP'); $sh->mergeCells('A1:C1');
+        $sh->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+        $txt('A2', $co['address']); $sh->mergeCells('A2:C2');
+        $sh->getStyle('A2')->getFont()->setSize(9)->getColor()->setRGB($gray);
+        $sh->getStyle('A2')->getAlignment()->setWrapText(true);
+        $txt('D1', 'PAYSLIP'); $sh->mergeCells('D1:E1');
+        $sh->getStyle('D1')->getFont()->setBold(true)->setSize(16)->getColor()->setRGB($blue);
+        $txt('D2', $run->code); $sh->mergeCells('D2:E2');
+        $sh->getStyle('D1:D2')->getAlignment()->setHorizontal('right');
+        $sh->getRowDimension(1)->setRowHeight(24);
+        $sh->getRowDimension(2)->setRowHeight(26);
+        $hline('A3:E3');
+
+        // ---------- employee ----------
+        $r = 5;
+        $rate = $item->salary_type === 'monthly' ? number_format((float) $item->monthly_rate, 2) . ' / month' : number_format((float) $item->daily_rate, 2) . ' / day';
+        $info = [
+            ['Employee', $name, 'Period', $d($run->period_from) . ' – ' . $d($run->period_to)],
+            ['Rate', $rate . ' (' . ($item->salary_type === 'monthly' ? 'monthly-paid' : 'daily-paid') . ')', 'Pay date', $d($run->pay_date)],
+            ['Days worked', (float) $item->days_worked . ' · ' . (float) $item->days_absent . ' absent · ' . (float) $item->days_paid_leave . ' paid leave', 'Bank', trim(($item->bank_name ?? '') . ' ' . ($item->account_no ?? '')) ?: '—'],
+            ['SSS / PhilHealth', ($e->sss_no ?: '—') . ' / ' . ($e->phic_no ?: '—'), 'Pag-IBIG / TIN', ($e->hdmf_no ?: '—') . ' / ' . ($e->tin ?: '—')],
+        ];
+        foreach ($info as [$k1, $v1, $k2, $v2]) {
+            $txt("A{$r}", $k1); $txt("B{$r}", $v1);
+            $txt("D{$r}", $k2); $txt("E{$r}", $v2);
+            $sh->getStyle("A{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
+            $sh->getStyle("D{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
+            $sh->getStyle("B{$r}")->getFont()->setBold(true);
+            $sh->getStyle("E{$r}")->getFont()->setBold(true);
+            $sh->getStyle("E{$r}")->getAlignment()->setHorizontal('right');
+            $sh->getRowDimension($r)->setRowHeight(17);
+            $r++;
+        }
+
+        // ---------- earnings | deductions ----------
+        $less = ['ABSENT', 'LATE_UT'];       // shown under deductions (as on the screen)
+        $earn = $item->lines->where('kind', 'earning')->values();
+        $ded = $item->lines->where('kind', 'deduction')->values();
+        $emp = $item->lines->where('kind', 'employer')->values();
+        $lessGross = (float) $ded->whereIn('code', $less)->sum('amount');
+        $gross = (float) $item->gross_pay + $lessGross;
+        $totalDed = (float) $item->total_deductions + $lessGross;
+
+        $r++;
+        $txt("A{$r}", 'EARNINGS'); $txt("D{$r}", 'DEDUCTIONS');
+        $sh->getStyle("A{$r}:E{$r}")->applyFromArray(['font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']], 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => $blue]]]);
+        $sh->getStyle("C{$r}")->getFill()->setFillType(Fill::FILL_NONE);
+        $sh->getRowDimension($r)->setRowHeight(20);
+        $r++;
+        $top = $r;
+        $rows = max(count($earn), count($ded), 1);
+        for ($i = 0; $i < $rows; $i++) {
+            if ($l = $earn[$i] ?? null) { $txt("A{$r}", $l->description); $num("B{$r}", $l->amount); }
+            if ($l = $ded[$i] ?? null) {
+                $txt("D{$r}", $l->description . ($l->code === 'LATE_UT' && $l->quantity ? ' (' . (float) $l->quantity . ' min)' : ''));
+                $num("E{$r}", $l->amount);
+            }
+            $hline("A{$r}:B{$r}"); $hline("D{$r}:E{$r}");
+            $sh->getRowDimension($r)->setRowHeight(17);
+            $r++;
+        }
+        if (!$ded->count()) $txt("D{$top}", 'None');
+        $sh->getStyle("B{$top}:B{$r}")->getNumberFormat()->setFormatCode($money);
+        $sh->getStyle("E{$top}:E{$r}")->getNumberFormat()->setFormatCode($money);
+        $txt("A{$r}", 'Gross pay'); $num("B{$r}", $gross);
+        $txt("D{$r}", 'Total deductions'); $num("E{$r}", $totalDed);
+        $sh->getStyle("A{$r}:E{$r}")->getFont()->setBold(true);
+        foreach (["A{$r}:B{$r}", "D{$r}:E{$r}"] as $rg) {
+            $sh->getStyle($rg)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E0E7FF');
+            $sh->getStyle($rg)->getBorders()->getTop()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB($blue);
+        }
+        $sh->getStyle("B{$r}")->getNumberFormat()->setFormatCode($money);
+        $sh->getStyle("E{$r}")->getNumberFormat()->setFormatCode($money);
+        $sh->getRowDimension($r)->setRowHeight(20);
+        $r += 2;
+
+        // ---------- paid by the company ----------
+        if ($emp->count()) {
+            $txt("A{$r}", 'PAID BY THE COMPANY · not deducted from the pay'); $sh->mergeCells("A{$r}:E{$r}");
+            $sh->getStyle("A{$r}")->getFont()->setBold(true)->setSize(9)->getColor()->setRGB($gray);
+            $r++;
+            foreach ($emp as $l) {
+                $txt("A{$r}", $l->description); $sh->mergeCells("A{$r}:D{$r}");
+                $num("E{$r}", $l->amount);
+                $sh->getStyle("E{$r}")->getNumberFormat()->setFormatCode($money);
+                $sh->getStyle("A{$r}:E{$r}")->getFont()->setSize(9);
+                $hline("A{$r}:E{$r}");
+                $r++;
+            }
+            $r++;
+        }
+
+        // ---------- net pay ----------
+        $txt("A{$r}", number_format($gross, 2) . ' gross − ' . number_format($totalDed, 2) . ' deductions'); $sh->mergeCells("A{$r}:C{$r}");
+        $sh->getStyle("A{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
+        $txt("D{$r}", 'NET PAY'); $num("E{$r}", $item->net_pay);
+        $sh->getStyle("A{$r}:E{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EFF6FF');
+        $sh->getStyle("D{$r}")->getFont()->setBold(true)->getColor()->setRGB($blue);
+        $sh->getStyle("D{$r}")->getAlignment()->setHorizontal('right');
+        $sh->getStyle("E{$r}")->getFont()->setBold(true)->setSize(14)->getColor()->setRGB($blue);
+        $sh->getStyle("E{$r}")->getNumberFormat()->setFormatCode($money);
+        $sh->getStyle("A{$r}:E{$r}")->getAlignment()->setVertical('center');
+        $sh->getRowDimension($r)->setRowHeight(28);
+        $r += 3;
+
+        // ---------- acknowledgement ----------
+        $txt("A{$r}", 'I hereby acknowledge receipt of the amount stated as full compensation for services rendered.'); $sh->mergeCells("A{$r}:E{$r}");
+        $sh->getStyle("A{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
+        $r += 3;
+        $sh->getStyle("D{$r}:E{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_THIN);
+        $txt("D{$r}", 'Signature over printed name'); $sh->mergeCells("D{$r}:E{$r}");
+        $sh->getStyle("D{$r}")->getAlignment()->setHorizontal('center');
+        $sh->getStyle("D{$r}")->getFont()->setSize(9)->getColor()->setRGB($gray);
+
+        $sh->getStyle("B5:B{$r}")->getAlignment()->setHorizontal('right');
+        $sh->getStyle("E5:E{$r}")->getAlignment()->setHorizontal('right');
+        $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_PORTRAIT)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(1);
+        $sh->getPageMargins()->setTop(0.5)->setBottom(0.5)->setLeft(0.6)->setRight(0.6);
+    }
+
+    /* ---------- DTR (employee's daily computation) — columns A..L, A4 landscape ---------- */
+    private function dtrSheet(Spreadsheet $ss, $run, $item, int $n): void
+    {
+        $sh = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($ss, $this->payrollTitle('DTR', $item, $n));
+        $ss->addSheet($sh);
+        $ss->getProperties()->setCustomProperty('pdfAsIs', true);
+        $sh->setShowGridlines(false);
+        $sh->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(9);
+        foreach (['A' => 13, 'B' => 14, 'C' => 8, 'D' => 8, 'E' => 8, 'F' => 8, 'G' => 8, 'H' => 9, 'I' => 10, 'J' => 9, 'K' => 9, 'L' => 22] as $col => $w) $sh->getColumnDimension($col)->setWidth($w);
+
+        $e = $item->employee;
+        $txt = fn (string $cell, $v) => $sh->setCellValueExplicit($cell, (string) $v, DataType::TYPE_STRING);
+        $num = fn (string $cell, $v) => $sh->setCellValue($cell, round((float) $v, 2));
+        $money = '#,##0.00';
+        $from = \Carbon\CarbonImmutable::parse($run->period_from)->toDateString();
+        $to = \Carbon\CarbonImmutable::parse($run->period_to)->toDateString();
+        $hourly = (float) $item->hourly_rate;
+        $name = strtoupper(trim(($e->last_name ?? '') . ', ' . ($e->first_name ?? '') . ' ' . ($e->middle_name ?? ''), ', '));
+
+        // ---------- header ----------
+        $txt('A1', "EMPLOYEE'S DAILY TIME RECORD"); $sh->mergeCells('A1:F1');
+        $sh->getStyle('A1')->getFont()->setBold(true)->setSize(12);
+        $txt('A2', 'Payroll No.: ' . $run->code . '   ·   ' . \Carbon\Carbon::parse($from)->format('M d') . ' – ' . \Carbon\Carbon::parse($to)->format('M d, Y')); $sh->mergeCells('A2:F2');
+        $txt('A3', 'Employee: ' . $name); $sh->mergeCells('A3:F3');
+        $sh->getStyle('A3')->getFont()->setBold(true);
+        $txt('G1', 'Salary (monthly): ' . number_format((float) $item->monthly_rate, 2)); $sh->mergeCells('G1:I1');
+        $txt('G2', 'Per day: ' . number_format((float) $item->daily_rate, 2)); $sh->mergeCells('G2:I2');
+        $txt('G3', 'Per hour: ' . number_format($hourly, 2) . ' · per min: ' . number_format($hourly / 60, 4)); $sh->mergeCells('G3:L3');
+        $txt('J1', trim(($item->bank_name ?? '') ?: 'Account')); $sh->mergeCells('J1:L1');
+        $txt('J2', (string) ($item->account_no ?? '')); $sh->mergeCells('J2:L2');
+        $sh->getStyle('J1:J2')->getAlignment()->setHorizontal('right');
+        $sh->getStyle('J1:J2')->getFont()->setBold(true);
+        $txt('A4', 'I hereby acknowledge receipt of the amount stated as full compensation for services rendered.'); $sh->mergeCells('A4:I4');
+        $sh->getStyle('A4')->getFont()->setSize(8)->setItalic(true);
+        $txt('J4', 'Printed ' . now('Asia/Manila')->format('m/d/Y h:i A')); $sh->mergeCells('J4:L4');
+        $sh->getStyle('J4')->getAlignment()->setHorizontal('right');
+        $sh->getStyle('J4')->getFont()->setSize(8);
+
+        // ---------- daily rows ----------
+        $r = 6;
+        $head = $r;
+        foreach (['DATE', 'SHIFT', 'AM IN', 'AM OUT', 'PM IN', 'PM OUT', 'ABSENT', 'LATE (min)', 'UNDERTIME (min)', 'NIGHT DIFF (h)', 'OVERTIME (h)', 'REMARKS'] as $c => $t) {
+            $txt(Coordinate::stringFromColumnIndex($c + 1) . $r, $t);
+        }
+        $sh->getStyle("A{$r}:L{$r}")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 8], 'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
+            'borders' => ['top' => ['borderStyle' => Border::BORDER_THIN], 'bottom' => ['borderStyle' => Border::BORDER_THIN]],
+        ]);
+        $sh->getRowDimension($r)->setRowHeight(26);
+        $r++;
+        $first = $r;
+
+        $att = \App\Models\Attendance::query()->with('shift:id,code,name')->where('employee_id', $e->id)->whereBetween('work_date', [$from, $to])->get()
+            ->keyBy(fn ($a) => \Carbon\Carbon::parse($a->work_date)->toDateString());
+        $ot = \App\Models\Overtime::query()->where('employee_id', $e->id)->where('status', 'approved')->whereBetween('work_date', [$from, $to])->get()
+            ->groupBy(fn ($o) => \Carbon\Carbon::parse($o->work_date)->toDateString());
+        $holidays = \App\Models\Holiday::query()->whereBetween('holiday_date', [$from, $to])->get()
+            ->keyBy(fn ($h) => \Carbon\Carbon::parse($h->holiday_date)->toDateString());
+        $calc = app(\App\Services\AttendanceCalculator::class);
+        $shift = $calc->shiftOf($e);
+        $time = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('H:i') : '';
+        $tAbsent = $tLate = $tUnder = $tNd = $tOt = 0.0;
+
+        for ($day = \Carbon\CarbonImmutable::parse($from); $day->lessThanOrEqualTo(\Carbon\CarbonImmutable::parse($to)); $day = $day->addDay()) {
+            $key = $day->toDateString();
+            $a = $att[$key] ?? null;
+            $hol = $holidays[$key] ?? null;
+            $type = $shift ? $calc->dayType($shift, $key) : 'regular';
+            $worked = $a && (int) $a->worked_minutes > 0;
+            $absent = !$worked && $type === 'regular' && !in_array((string) ($a->status ?? ''), ['on_leave', 'holiday', 'rest_day'], true) ? 1 : 0;
+            $late = (int) ($a->late_minutes ?? 0);
+            $under = (int) ($a->undertime_minutes ?? 0) + (int) ($a->overbreak_minutes ?? 0);
+            $nd = round((int) ($a->night_diff_minutes ?? 0) / 60, 2);
+            $otH = round((int) ($ot[$key] ?? collect())->sum('minutes') / 60, 2);
+            $remark = $hol ? $hol->name : ($type === 'rest_day' ? 'Day off' : ((string) ($a->status ?? '') === 'on_leave' ? 'Leave ' . ($a->remarks ?? '') : (string) ($a->remarks ?? '')));
+
+            $txt("A{$r}", $day->format('D, m/d/y'));
+            $txt("B{$r}", $a?->shift?->name ?? ($type === 'rest_day' ? 'DO' : ($hol ? 'Holiday' : ($shift->name ?? ''))));
+            $txt("C{$r}", $time($a->time_in ?? null)); $txt("D{$r}", $time($a->break_in ?? null));
+            $txt("E{$r}", $time($a->break_out ?? null)); $txt("F{$r}", $time($a->time_out ?? null));
+            $num("G{$r}", $absent); $num("H{$r}", $late); $num("I{$r}", $under); $num("J{$r}", $nd); $num("K{$r}", $otH);
+            $txt("L{$r}", trim($remark));
+            $tAbsent += $absent; $tLate += $late; $tUnder += $under; $tNd += $nd; $tOt += $otH;
+            if ($type !== 'regular' || $hol) $sh->getStyle("A{$r}:L{$r}")->getFont()->getColor()->setRGB('6B7280');
+            $sh->getStyle("A{$r}:L{$r}")->getBorders()->getBottom()->setBorderStyle(Border::BORDER_HAIR)->getColor()->setRGB('CBD5E1');
+            $r++;
+        }
+        $txt("A{$r}", 'TOTAL'); $sh->mergeCells("A{$r}:F{$r}");
+        $num("G{$r}", $tAbsent); $num("H{$r}", $tLate); $num("I{$r}", $tUnder); $num("J{$r}", $tNd); $num("K{$r}", $tOt);
+        $sh->getStyle("A{$r}:L{$r}")->getFont()->setBold(true);
+        $sh->getStyle("A{$r}:L{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_THIN);
+        $sh->getStyle("C{$first}:K{$r}")->getAlignment()->setHorizontal('center');
+        $sh->getStyle("G{$first}:G{$r}")->getNumberFormat()->setFormatCode('0.##');
+        $sh->getStyle("H{$first}:I{$r}")->getNumberFormat()->setFormatCode('0');
+        $sh->getStyle("J{$first}:K{$r}")->getNumberFormat()->setFormatCode('0.00');
+        $r += 2;
+
+        // ---------- pay summary: removed (the payslip has the pay) ----------
+        /*
+        $less = (float) $item->lines->where('kind', 'deduction')->whereIn('code', ['ABSENT', 'LATE_UT'])->sum('amount');
+        $sum = [
+            ['BASIC', $item->basic_pay], ['OVERTIME', $item->ot_pay], ['NIGHT DIFF', $item->night_diff_pay], ['HOLIDAY', $item->holiday_pay],
+            ['LEAVE', $item->leave_pay], ['ALLOWANCE', $item->allowance], ['LATE / UT', $less], ['GROSS', $item->gross_pay],
+            ['SSS', $item->sss_ee], ['PHIC', $item->philhealth_ee], ['HDMF', $item->pagibig_ee], ['LOANS', $item->loan_deduction],
+            ['W/TAX', $item->withholding_tax], ['NET PAY', $item->net_pay],
+        ];
+        foreach (array_chunk($sum, 7) as $chunk) {
+            $c = 1;
+            foreach ($chunk as [$label, $val]) {
+                $col = Coordinate::stringFromColumnIndex($c);
+                $txt("{$col}{$r}", $label);
+                $num($col . ($r + 1), $val);
+                $c += 1;
+            }
+            $end = Coordinate::stringFromColumnIndex(count($chunk));
+            $sh->getStyle("A{$r}:{$end}{$r}")->getFont()->setBold(true)->setSize(8);
+            $sh->getStyle("A" . ($r + 1) . ":{$end}" . ($r + 1))->getNumberFormat()->setFormatCode($money);
+            $sh->getStyle("A{$r}:{$end}" . ($r + 1))->getAlignment()->setHorizontal('center');
+            $sh->getStyle("A{$r}:{$end}" . ($r + 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+            $r += 2;
+        }
+        */
+
+        $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
+        $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(0);
+        $sh->getPageMargins()->setTop(0.4)->setBottom(0.4)->setLeft(0.4)->setRight(0.4);
+    }
 }

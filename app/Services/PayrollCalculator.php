@@ -159,7 +159,9 @@ class PayrollCalculator
         if ($type === 'monthly' && $daily <= 0) $daily = round($monthly * 12 / $daysPerYear, 2);
         if ($type === 'daily' && $monthly <= 0) $monthly = round($daily * $daysPerYear / 12, 2);
         $shift = $this->attendance->shiftOf($e);
-        $paidHours = (float) ($shift?->paid_hours ?? 8) ?: 8;
+        // $paidHours = (float) ($shift?->paid_hours ?? 8) ?: 8;
+        // hourly = daily ÷ the salary rate's hours per day (e.g. 9) · no hours on the rate → the shift's paid hours (8)
+        $paidHours = (float) ($salary?->hours_per_day ?? 0) ?: ((float) ($shift?->paid_hours ?? 8) ?: 8);
         $hourly = round($daily / $paidHours, 4);
         $perMinute = $hourly / 60;
 
@@ -253,8 +255,25 @@ class PayrollCalculator
         $ndPay = round($ndMinutes * $perMinute * $ndRate, 2);
         $line('earning', 'ND', 'Night differential', $ndPay, round($ndMinutes / 60, 2), $hourly * $ndRate);
 
-        $allowance = round((float) ($salary?->allowance ?? $e->allowance ?? 0) / $perMonth, 2);
-        $line('earning', 'ALLOW', 'Allowance', $allowance);
+        // $allowance = round((float) ($salary?->allowance ?? $e->allowance ?? 0) / $perMonth, 2);
+        // $line('earning', 'ALLOW', 'Allowance', $allowance);
+        // allowances of the salary rate (meal, fuel …): only the ones for this cut-off (cutoff_id null = every cut-off)
+        //   a rate without allowance lines keeps the old "allowance per month" ÷ cut-offs
+        $alwRows = ($salary && \Illuminate\Support\Facades\Schema::hasTable('t_employee_salary_allowance'))
+            ? DB::table('t_employee_salary_allowance')->where('salary_id', $salary->id)->orderBy('id')->get() : collect();
+        if ($alwRows->isNotEmpty()) {
+            $allowance = 0.0;
+            foreach ($alwRows as $a) {
+                if ($a->cutoff_id && (int) $a->cutoff_id !== (int) $run->cutoff_id) continue;   // paid in another cut-off
+                $amt = round((float) $a->amount, 2);
+                $allowance += $amt;
+                $line('earning', 'ALLOW', $a->name, $amt);
+            }
+            $allowance = round($allowance, 2);
+        } else {
+            $allowance = round((float) ($salary?->allowance ?? $e->allowance ?? 0) / $perMonth, 2);
+            $line('earning', 'ALLOW', 'Allowance', $allowance);
+        }
 
         $gross = round($basic + $leavePay + $holidayPay + $otPay + $ndPay + $allowance - $absentDeduction - $lateDeduction, 2);
 
@@ -271,6 +290,15 @@ class PayrollCalculator
         $sss = $part('SSS');
         $phic = $part('PHILHEALTH');
         $hdmf = $part('PAGIBIG');
+        // exempt on the salary rate: the COMPANY pays the employee share → not deducted from the employee, added to the employer share
+        $exempt = ['SSS' => (bool) ($salary?->exempt_sss ?? false), 'PHILHEALTH' => (bool) ($salary?->exempt_philhealth ?? false), 'PAGIBIG' => (bool) ($salary?->exempt_pagibig ?? false)];
+        $coPaid = ['SSS' => 0.0, 'PHILHEALTH' => 0.0, 'PAGIBIG' => 0.0];
+        // ($ctype, not $type: $type is the salary type saved on the item)
+        foreach (['SSS' => 'sss', 'PHILHEALTH' => 'phic', 'PAGIBIG' => 'hdmf'] as $ctype => $var) {
+            if (!$exempt[$ctype] || ${$var}['ee'] <= 0) continue;
+            $coPaid[$ctype] = ${$var}['ee'];
+            ${$var}['ee'] = 0.0;
+        }
         $label = function (string $name, string $type) use ($c, $run, $skipped) {
             $share = $skipped[$type] ? 0.0 : $run->shareOf($type);
             $code = $c[$type]['bracket'] ?? null;
@@ -282,6 +310,9 @@ class PayrollCalculator
         $line('employer', 'SSS_ER', 'SSS (employer)', $sss['er'] + $sss['ec']);
         $line('employer', 'PHIC_ER', 'PhilHealth (employer)', $phic['er']);
         $line('employer', 'HDMF_ER', 'Pag-IBIG (employer)', $hdmf['er']);
+        $line('employer', 'SSS_CO', 'SSS · employee share paid by the company', $coPaid['SSS']);
+        $line('employer', 'PHIC_CO', 'PhilHealth · employee share paid by the company', $coPaid['PHILHEALTH']);
+        $line('employer', 'HDMF_CO', 'Pag-IBIG · employee share paid by the company', $coPaid['PAGIBIG']);
         $eeContrib = $sss['ee'] + $phic['ee'] + $hdmf['ee'];
 
         // tax
@@ -317,8 +348,12 @@ class PayrollCalculator
             'basic_pay' => $basic, 'ot_pay' => $otPay, 'night_diff_pay' => $ndPay, 'holiday_pay' => $holidayPay, 'leave_pay' => $leavePay,
             'allowance' => $allowance, 'gross_pay' => $gross,
             'late_undertime_deduction' => $lateDeduction, 'absent_deduction' => $absentDeduction,
-            'sss_ee' => $sss['ee'], 'sss_er' => $sss['er'], 'sss_ec' => $sss['ec'],
-            'philhealth_ee' => $phic['ee'], 'philhealth_er' => $phic['er'], 'pagibig_ee' => $hdmf['ee'], 'pagibig_er' => $hdmf['er'],
+            // 'sss_ee' => $sss['ee'], 'sss_er' => $sss['er'], 'sss_ec' => $sss['ec'],
+            // 'philhealth_ee' => $phic['ee'], 'philhealth_er' => $phic['er'], 'pagibig_ee' => $hdmf['ee'], 'pagibig_er' => $hdmf['er'],
+            // company-paid employee share is part of the employer share
+            'sss_ee' => $sss['ee'], 'sss_er' => round($sss['er'] + $coPaid['SSS'], 2), 'sss_ec' => $sss['ec'],
+            'philhealth_ee' => $phic['ee'], 'philhealth_er' => round($phic['er'] + $coPaid['PHILHEALTH'], 2),
+            'pagibig_ee' => $hdmf['ee'], 'pagibig_er' => round($hdmf['er'] + $coPaid['PAGIBIG'], 2),
             'taxable_income' => $taxable, 'withholding_tax' => $tax, 'loan_deduction' => $loanTotal,
             'total_deductions' => $deductions, 'net_pay' => round($gross - $deductions, 2),
             'employee_bank_id' => $bank?->id, 'bank_name' => $bank?->bank_name, 'account_no' => $bank?->account_no ?? $e->mccb_acc,
