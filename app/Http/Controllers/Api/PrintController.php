@@ -3442,7 +3442,7 @@ private ?string $poLogoTmp = null;
         // ])->map(fn ($x) => trim((string) $x))->filter()->implode(', ') : '';
         // $phone = $a ? collect([$a->phone_num ?? null, $a->tell_num ?? null])->map(fn ($x) => trim((string) $x))->filter()->implode(' / ') : '';
         // return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address, 'phone' => $phone];
-        return ['name' => 'IGB AND CEB lending', 'address' => 'Purok-2, Catuan Lunao 9014 Gingoog City, Philippines', 'phone' => '0953 507 8239'];
+        return ['name' => 'IGB lending', 'address' => 'Purok-2, Catuan Lunao 9014 Gingoog City, Philippines', 'phone' => '0953 507 8239'];
     }
 
     /** the loan document — columns A..F, A4 portrait */
