@@ -181,25 +181,6 @@ class PayrollCalculator
         $under = (int) $att->sum('undertime_minutes') + (int) $att->sum('overbreak_minutes');
         $ndMinutes = (int) $att->sum('night_diff_minutes');
 
-        // BIRTHDAY / FIESTA = treated as his own REGULAR HOLIDAY, only on a WORK DAY of his shift (rest day → not counted)
-        //   worked → double (BDAY / FIESTA pay rate 2.00) · not worked → paid one day, not absent · no filing needed
-        //   birthday = his Birthdate · fiesta = HR Settings → Fiesta days (his company, or all) · both on one day → paid once
-        $ownHoliday = [];                                                               // date → [code, label]
-        $bday = $e->birthdate ? CarbonImmutable::parse($e->birthdate)->format('m-d') : null;
-        $fiestaRows = \Illuminate\Support\Facades\Schema::hasTable('m_fiesta')
-            ? DB::table('m_fiesta')->where('is_active', 1)->whereBetween('fiesta_date', [$from, $to])
-                ->where(fn ($q) => $q->whereNull('company_caid')->orWhere('company_caid', $e->company_caid))->get(['fiesta_date', 'name'])
-            : collect();
-        foreach ($fiestaRows as $f) $ownHoliday[CarbonImmutable::parse($f->fiesta_date)->toDateString()] = ['FIESTA', "Fiesta · {$f->name}"];
-        if ($bday) {
-            for ($d = CarbonImmutable::parse($from); $d->lessThanOrEqualTo(CarbonImmutable::parse($to)); $d = $d->addDay()) {
-                if ($d->format('m-d') === $bday) $ownHoliday[$d->toDateString()] = ['BDAY', 'Birthday'];
-            }
-        }
-        foreach (array_keys($ownHoliday) as $key) {
-            if ($shift && $this->attendance->dayType($shift, $key) !== 'regular') unset($ownHoliday[$key]);   // rest day / already a holiday
-        }
-
         // approved paid leave in the cut-off: date → days (0.5 for a half day)
         $paidLeave = [];
         foreach (LeaveRequest::query()->with('leaveType')->where('employee_id', $e->id)->where('status', 'approved')
@@ -209,7 +190,6 @@ class PayrollCalculator
                 $key = $d->toDateString();
                 if ($key < $from || $key > $to) continue;
                 if ($shift && $this->attendance->dayType($shift, $key) !== 'regular') continue;
-                if (isset($ownHoliday[$key])) continue;                                 // birthday / fiesta is already paid
                 $paidLeave[$key] = $l->is_half_day ? 0.5 : 1.0;
             }
         }
@@ -222,7 +202,6 @@ class PayrollCalculator
             $key = $d->toDateString();
             if ($shift && $this->attendance->dayType($shift, $key) !== 'regular') continue;
             if ($workedOn->has($key)) continue;
-            if (isset($ownHoliday[$key])) continue;                                     // birthday / fiesta not worked = paid, not absent
             $absentDays += 1 - ($paidLeave[$key] ?? 0);
         }
 
@@ -256,18 +235,36 @@ class PayrollCalculator
                 $line('earning', 'RH_UNWORKED', "Regular holiday {$h->holiday_date->format('M d')}", $daily, 1, $daily);
             }
         }
-        foreach ($ownHoliday as $key => [$code, $label]) {
-            $when = CarbonImmutable::parse($key)->format('M d');
-            $a = $workedOn->get($key);
-            if ($a) {
-                $mult = (float) ($rates[$code] ?? 2);
-                $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
-                $holidayPay += $amt;
-                $line('earning', $code, "Premium {$when} ({$label})", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
-            } else {
-                $holidayPay += $daily;
-                $line('earning', "{$code}_UNWORKED", "{$label} {$when}", $daily, 1, $daily);
+        // BIRTHDAY / FIESTA WORK: FILED + APPROVED in Manage Leave → File leave (type BW "Birthday Work" / FW "Fiesta Work"),
+        //   on a WORK DAY of his shift and he really worked → double pay (BDAY / FIESTA pay rate 2.00): premium = worked × hourly × (rate − 1)
+        //   rest day → not counted · not filed / not approved → normal pay
+        //   day off → file BL "Birthday Leave" / FL "Fiesta Leave" (paid leave from the credit, handled with the other paid leave above)
+        $filedWork = [];                                                                // date → BDAY | FIESTA
+        foreach (LeaveRequest::query()->with('leaveType')->where('employee_id', $e->id)->where('status', 'approved')
+                     ->where('date_from', '<=', $to)->where('date_to', '>=', $from)->get() as $l) {
+            $c = strtoupper((string) $l->leaveType?->code);
+            if (!in_array($c, ['BW', 'FW'], true)) continue;
+            for ($d = CarbonImmutable::parse($l->date_from); $d->lessThanOrEqualTo(CarbonImmutable::parse($l->date_to)); $d = $d->addDay()) {
+                $key = $d->toDateString();
+                if ($key < $from || $key > $to) continue;
+                if (($filedWork[$key] ?? null) === 'BDAY') continue;                    // both on one day → paid once (birthday)
+                $filedWork[$key] = $c === 'BW' ? 'BDAY' : 'FIESTA';
             }
+        }
+        $fiestas = $filedWork && \Illuminate\Support\Facades\Schema::hasTable('m_fiesta')
+            ? DB::table('m_fiesta')->where('is_active', 1)->whereBetween('fiesta_date', [$from, $to])
+                ->where(fn ($q) => $q->whereNull('company_caid')->orWhere('company_caid', $e->company_caid))
+                ->get(['fiesta_date', 'name'])->keyBy(fn ($f) => CarbonImmutable::parse($f->fiesta_date)->toDateString())
+            : collect();
+        foreach ($worked as $a) {
+            $key = $a->work_date->format('Y-m-d');
+            $code = $filedWork[$key] ?? null;
+            if (!$code || $a->day_type !== 'regular') continue;                         // only filed + a work day of his shift
+            $mult = (float) ($rates[$code] ?? 2);
+            $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
+            $holidayPay += $amt;
+            $label = $code === 'BDAY' ? 'Birthday work' : ('Fiesta work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
+            $line('earning', $code, "Premium {$a->work_date->format('M d')} ({$label})", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
         }
         $holidayPay = round($holidayPay, 2);
 

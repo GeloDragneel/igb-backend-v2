@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
  * Leave credits from the memo "Annual Employee Leave Benefits" (January 4, 2025):
  *   1. Birthday Leave           1 day · every active employee
  *   2. Service Incentive Leave  5 days · REGULAR employees only · not convertible to cash
+ *   4. Fiesta Leave             1 day · every active employee (file it when he takes the fiesta off)
  *   3. Extra Leave              by completed years of service on January 1 of the year (from Contract start):
  *                               1 yr 5 · 2 yrs 10 · 3 yrs 15 · 4 yrs 20 · 5 yrs and up 25 · under 1 year: none
  * An employee who already has a credit of that leave type for that year is NOT given it again (nothing is changed).
@@ -24,9 +25,10 @@ class LeaveCreditPolicyController extends Controller
 {
     /** [code, name, matches an existing type by name, is_convertible] */
     const TYPES = [
-        'birthday' => ['BL', 'Birthday Leave', '/birth/i', false],
+        'birthday' => ['BL', 'Birthday Leave', '/birth(day)? leave/i', false],
         'sil'      => ['SIL', 'Service Incentive Leave', '/service\s*incentive|^sil$/i', false],
         'extra'    => ['EL', 'Extra Leave', '/extra/i', false],
+        'fiesta'   => ['FL', 'Fiesta Leave', '/fiesta leave/i', false],
     ];
 
     public function generate(Request $request)
@@ -38,7 +40,7 @@ class LeaveCreditPolicyController extends Controller
         $regular = $this->regularStatusIds();
         $me = (int) ($request->user()->employee_id ?? 0) ?: null;
 
-        $made = 0; $kept = 0; $none = 0; $byType = ['birthday' => 0, 'sil' => 0, 'extra' => 0];
+        $made = 0; $kept = 0; $none = 0; $byType = ['birthday' => 0, 'sil' => 0, 'extra' => 0, 'fiesta' => 0];
         DB::transaction(function () use ($year, $jan1, $types, $regular, $me, &$made, &$kept, &$none, &$byType) {
             foreach (Employee::query()->where('is_active', 1)->get(['id', 'employment_stat_id', 'date_contact', 'created_at']) as $e) {
                 $start = $e->date_contact ? CarbonImmutable::parse($e->date_contact) : null;
@@ -47,6 +49,7 @@ class LeaveCreditPolicyController extends Controller
                     'birthday' => 1,
                     'sil'      => in_array((int) $e->employment_stat_id, $regular, true) ? 5 : 0,
                     'extra'    => $years >= 5 ? 25 : $years * 5,
+                    'fiesta'   => 1,
                 ];
                 foreach ($want as $key => $days) {
                     if ($days <= 0) { $none++; continue; }
@@ -60,7 +63,7 @@ class LeaveCreditPolicyController extends Controller
         });
 
         return response()->json([
-            'message' => "{$year} leave credits: {$made} given (Birthday {$byType['birthday']} · SIL {$byType['sil']} · Extra {$byType['extra']}), {$kept} already had them and were not changed.",
+            'message' => "{$year} leave credits: {$made} given (Birthday {$byType['birthday']} · SIL {$byType['sil']} · Extra {$byType['extra']} · Fiesta {$byType['fiesta']}), {$kept} already had them and were not changed.",
             'made' => $made, 'kept' => $kept,
         ]);
     }
