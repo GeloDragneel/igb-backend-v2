@@ -34,7 +34,7 @@ use RuntimeException;
  *   basic     : monthly-paid → monthly ÷ 2 per semi-monthly cut-off (− absences, late, undertime)
  *               daily-paid   → days worked × daily (+ paid leave days, + unworked regular holidays)
  *   premiums  : worked hours on rest day / special / regular holiday × hourly × (multiplier − 1)   (m_pay_rate)
- *   overtime  : approved OT hours × hourly × multiplier (REG_OT 1.25, RD_OT 1.69 …)
+ *   overtime  : approved OT hours × hourly × multiplier (REG_OT 1.25, RD_OT 1.69 … · on a Birthday / Fiesta Work day BDAY_OT / FIESTA_OT 2.60)
  *   night diff: night minutes ÷ 60 × hourly × ND rate (10%)
  *   SSS / PhilHealth / Pag-IBIG: monthly amounts from m_contribution_setting × the run's share (cut-off setting: none / half / whole)
  *   tax       : (gross − allowance − employee contributions) through m_withholding_tax for the run's frequency
@@ -264,8 +264,8 @@ class PayrollCalculator
             $mult = (float) ($rates[$code] ?? 2);
             $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
             $holidayPay += $amt;
-            $label = $code === 'BDAY' ? 'Birthday work' : ('Fiesta work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
-            $line('earning', $code, "Premium {$a->work_date->format('M d')} ({$label})", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
+            $label = $code === 'BDAY' ? 'Birthday Work' : ('Fiesta Work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
+            $line('earning', $code, "{$label} {$a->work_date->format('M d')} (double pay)", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
         }
         $holidayPay = round($holidayPay, 2);
 
@@ -275,10 +275,18 @@ class PayrollCalculator
         foreach (Overtime::query()->where('employee_id', $e->id)->where('status', 'approved')->whereBetween('work_date', [$from, $to])->get() as $ot) {
             $code = $ot->pay_rate_code ?: 'REG_OT';
             $mult = $rates[$code] ?? 1.25;
+            // OT on a filed + approved Birthday / Fiesta Work day → BDAY_OT / FIESTA_OT (2.60 = 2.00 × 1.30, like regular holiday OT), not the filed OT rate
+            $bf = $filedWork[$ot->work_date->format('Y-m-d')] ?? null;
+            $tag = '';
+            if ($bf) {
+                $code = "{$bf}_OT";
+                $mult = (float) ($rates[$code] ?? ((float) ($rates[$bf] ?? 2) * 1.30));
+                $tag = $bf === 'BDAY' ? ' (Birthday Work)' : ' (Fiesta Work)';
+            }
             $amt = round($ot->minutes * $perMinute * $mult, 2);
             $otPay += $amt;
             $otMinutes += (int) $ot->minutes;
-            $line('earning', $code, "Overtime {$ot->work_date->format('M d')}", $amt, round($ot->minutes / 60, 2), $hourly * $mult, 'overtime', $ot->id);
+            $line('earning', $code, "Overtime {$ot->work_date->format('M d')}{$tag}", $amt, round($ot->minutes / 60, 2), $hourly * $mult, 'overtime', $ot->id);
         }
         $otPay = round($otPay, 2);
 
