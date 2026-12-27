@@ -94,6 +94,8 @@ class LendingReload extends Command
                 $paid = round(array_sum(array_map(fn ($d) => $d['paid'] ? $d['amount'] : 0, $dues)), 2);
                 $balance = round(max(0, $payable - $paid), 2);
                 $empId = $memEmp[$l['member']] ?? null;
+                // no collection method in the sheet → employee = Salary Deduction (payroll), outside member = OTC
+                $l['collection_method'] = $l['collection_method'] ?? ($empId ? 'Salary Deduction' : 'OTC');
                 $payroll = $empId && $l['collection_method'] === 'Salary Deduction';
                 $loanId = $ins($T_LOAN, [
                     'reference_no' => $l['reference_no'], 'member_id' => $mid[$l['member']], 'employee_id' => $empId,

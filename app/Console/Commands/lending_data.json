@@ -1,452 +1,445 @@
 {
     "members": [
         {
-            "code": "B0001",
-            "name": "Nulo, Jesson R.",
-            "contact_no": "0981-354-7247",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0002",
-            "name": "Basarte, Ian G.",
-            "contact_no": "0917-306-7287",
-            "email": "iangbasarte@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0003",
-            "name": "Nuñez, Angelica G.",
-            "contact_no": "0995-162-9862",
-            "email": "angelicannz10@gmail.com",
-            "address": "Purok 1, Saa Estate, Brgy. 26, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0004",
-            "name": "Basarte, Angela Marie M.",
-            "contact_no": "0993-943-8513",
-            "email": "angelamariebasarte.igbofficial@gmail.com",
-            "address": "Purok 2, Corner Aguilar, Tangan Street, North Poblacion, Medina, Misamis Oriental 9013, Philippines"
-        },
-        {
-            "code": "B0005",
-            "name": "Basarte, Celeste E.",
-            "contact_no": "0917-306-7287",
-            "email": "iangbasarte@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0006",
-            "name": "Basarte, Aicel E.",
-            "contact_no": "0917-306-7287",
-            "email": "iangbasarte@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0007",
-            "name": "Basarte, Ancel E.",
-            "contact_no": "0917-306-7287",
-            "email": "iangbasarte@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0008",
-            "name": "Basarte, Ceian E.",
-            "contact_no": "0917-306-7287",
-            "email": "ceanixbasartecb@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0009",
-            "name": "Cuñado, Grace V.",
-            "contact_no": "0975-937-0490",
-            "email": "g.cunado0618@gmail.com",
-            "address": "Purok 4, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0010",
-            "name": "Deña, Firm Loyd",
-            "contact_no": "0917-837-5224",
-            "email": "firmloyd27@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0011",
-            "name": "Escabarte, Celia",
-            "contact_no": "0917-306-7287",
-            "email": "iangbasarte@gmail.com",
-            "address": "IGB Building, Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental, Philippines"
-        },
-        {
-            "code": "B0012",
-            "name": "Ganzo, Kaye Mariane",
-            "contact_no": "0970-619-3496",
-            "email": "kaye.igbofficial@gmail.com",
-            "address": "Purok 2, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0013",
-            "name": "Libre, Jemuel S.",
-            "contact_no": "0935-289-1568",
-            "email": "librejemuel1000@gmail.com",
-            "address": "Aguilar Street, North Poblacion, Medina, Misamis Oriental 9013, Philippines"
-        },
-        {
-            "code": "B0014",
-            "name": "Pabrigar, Ivy Jane T.",
-            "contact_no": "0992-930-4430",
-            "email": "pabrigar.aibie@gmail.com",
-            "address": "Purok 7, Maanas, Medina, Misamis Oriental 9013, Philippines"
-        },
-        {
-            "code": "B0015",
-            "name": "Teatro, Carel Mae G.",
-            "contact_no": "0935-035-6764",
-            "email": "carelteatro3102@gmail.com",
-            "address": "521 Rizal de Lara Street, Brgy. 8, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0016",
-            "name": "Cago, Mary Rose P.",
-            "contact_no": "0981-374-6699",
-            "email": "maryrose.igbofficial@gmail.com",
-            "address": "Purok 2, Cabug, Medina, Misamis Oriental 9013, Philippines"
-        },
-        {
-            "code": "B0017",
-            "name": "Balos, Leira Jamaica",
-            "contact_no": "0991-334-8754",
-            "email": "leirajamaicab@gmail.com",
-            "address": "Brgy. Santiago, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0018",
-            "name": "Gialen, Dhaniela Syrhel C.",
-            "contact_no": "0965-883-6913",
-            "email": "dhanielasyrhel@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0019",
-            "name": "Albinda, Richard",
-            "contact_no": "0997-381-0386",
-            "email": "richard.igbofficial@gmail.com",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0020",
-            "name": "Jabagat, Joshua A.",
-            "contact_no": "0951-375-8742",
-            "email": "jpowexz@gmail.com",
-            "address": "Purok 1, Baybay Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
             "code": "B0021",
             "name": "Asuncion, Laarni R.",
-            "contact_no": "0927-860-8892",
-            "email": "laarniasuncion@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0022",
-            "name": "Cloma, Melody B.",
-            "contact_no": "0966-932-2084",
-            "email": "melody.cloma1985@deped.gov.ph",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0023",
             "name": "Gabe, Malou G.",
-            "contact_no": "0991-968-9915",
-            "email": "gabemalou16@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0024",
-            "name": "Llagas, Lendon S.",
-            "contact_no": "0945-214-5456",
-            "email": "llagaslendon@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0025",
             "name": "Oros, Rey Jr. A.",
-            "contact_no": "0956-538-6537",
-            "email": "reyoros.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0026",
-            "name": "Waminal, Alaxanovy",
-            "contact_no": "0965-173-3153",
-            "email": "novywaminal@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0027",
-            "name": "Nulo, Jereco R.",
-            "contact_no": "0981-354-7247",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0028",
-            "name": "Obedencio, Alan R.",
-            "contact_no": "0981-354-7247",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0029",
-            "name": "Magallanes, Kim",
-            "contact_no": "0916-232-9926",
-            "email": "kimmagallanes.gbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "code": "B0022",
+            "name": "Cloma, Melody B.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0030",
             "name": "Demata, Jelltrod L.",
-            "contact_no": "0997-811-8153",
-            "email": "jelltrod.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
-        },
-        {
-            "code": "B0031",
-            "name": "Calantas, Romelyn Q.",
-            "contact_no": "0953-923-0766",
-            "email": "igbromelyndoministo@gmail.com",
-            "address": "Zone 10, Brgy. 19, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0032",
             "name": "Tolorio, Jhonmar R.",
-            "contact_no": "0905-038-6101",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0033",
-            "name": "Dumaluan, Ryan",
-            "contact_no": "0926-899-0350",
-            "email": "ryandm1217@gmail.com",
-            "address": "Delima Street, Brgy. 6, Gingoog City, Misamis Oriental 9014, Philippines"
+            "code": "B0029",
+            "name": "Magallanes, Kim",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0016",
+            "name": "Cago, Mary Rose P.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0012",
+            "name": "Ganzo, Kaye Mariane",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0026",
+            "name": "Waminal, Alaxanovy",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0001",
+            "name": "Nulo, Jesson R.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0034",
             "name": "Labial, Axcel",
-            "contact_no": "0991-299-1527",
-            "email": "labialaxcel28@gmail.com",
-            "address": "Baybay Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0035",
             "name": "Sagarino, Babby Ashlie E.",
-            "contact_no": "0981-354-7247",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0033",
+            "name": "Dumaluan, Ryan",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0036",
             "name": "Gaylawan, Jaeson",
-            "contact_no": "0981-354-7247",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0028",
+            "name": "Obedencio, Alan R.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0037",
             "name": "Ceballos, Joven B.",
-            "contact_no": "0938-570-0948",
-            "email": "jovenceballos@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0038",
-            "name": "Aplicador, Smith L.",
-            "contact_no": "0910-802-3816",
-            "email": "aplicadorsmith8@gmail.com",
-            "address": "Purok 1, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
+            "code": "B0003",
+            "name": "Nuñez, Angelica G.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0039",
-            "name": "Pontillo, Retchel",
-            "contact_no": "0975-760-5518",
-            "email": "retchel.igbofficial@gmailcom",
-            "address": "Purok 5, Brgy. Portulin, Medina, Misamis Oriental 9013, Philippines"
+            "code": "B0024",
+            "name": "Llagas, Lendon S.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0040",
             "name": "Villamor, Joelan C.",
-            "contact_no": "0963-429-5375",
-            "email": "joelanvillamor372@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0041",
             "name": "Cayetuna, Jazzy Marie",
-            "contact_no": "0905-785-3294",
-            "email": "211903cayetuna@gmail.com",
-            "address": "Purok Aguinaldo, Brgy. San Luis, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0042",
             "name": "Galorport, Gesabel S.",
-            "contact_no": "0935-276-5055",
-            "email": "bellegalorport@gmail.com",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0043",
-            "name": "Arellano, Judy Ann S.",
-            "contact_no": "0997-887-2029",
-            "email": "arellanojudyann041@gmail.com",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "code": "B0015",
+            "name": "Teatro, Carel Mae G.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
-            "code": "B0044",
-            "name": "Alpuerto, Angel Diannie J.",
-            "contact_no": "0997-207-5471",
-            "email": "angeldiannie16@gmail.com",
-            "address": "Guno-Lugod St., Brgy. 16, Gingoog City, Misamis Oriental 9014, Philippines"
+            "code": "B0038",
+            "name": "Aplicador, Smith L.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0004",
+            "name": "Basarte, Angela Marie M.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0019",
+            "name": "Albinda, Richard",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0045",
             "name": "Mejos, Dodong",
-            "contact_no": "0900-000-0000",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0014",
+            "name": "Pabrigar, Ivy Jane T.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0046",
             "name": "Felisilda, Rian C.",
-            "contact_no": "0981-601-6689",
-            "email": "felisildarian@gmail.com",
-            "address": "Purok 3, Brgy. Minsapinit, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0047",
             "name": "Labadan, Sherwin V.",
-            "contact_no": "0936-397-5279",
-            "email": "barcelonawin2000@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0031",
+            "name": "Calantas, Romelyn Q.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0005",
+            "name": "Basarte, Celeste E.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0048",
             "name": "Dabalos, Dovia S.",
-            "contact_no": "0939-238-0727",
-            "email": "doviaigbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0049",
             "name": "Obida, Rico James",
-            "contact_no": "0935-212-8089",
-            "email": "ricojames@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0050",
             "name": "Cabrera, Isaias",
-            "contact_no": "0924-527-3610",
-            "email": "ayaskechin@gmail.com",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0051",
             "name": "Ramoso, Liza V.",
-            "contact_no": "0920-517-4003",
-            "email": "ramosothymyx@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0052",
             "name": "Ramoso, Raizyn O.",
             "contact_no": null,
-            "email": "raizynramoso@gmail.com",
-            "address": "Purok 5, Brgy. Agay-ayan, Gingoog City, Misamis Oriental 9014, Philippines"
+            "email": null,
+            "address": null
         },
         {
             "code": "B0053",
             "name": "Gagui, Jefferson N.",
-            "contact_no": "0970-895-8402",
-            "email": "jeffcocchannel88@gmail.com",
-            "address": "Purok 1, Bulwa, Medina, Misamis Oriental 9013, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0054",
             "name": "Verano, Edgar",
-            "contact_no": "0900-000-0000",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0055",
             "name": "Ramos, Bryan",
-            "contact_no": "0966-370-9663",
-            "email": "ramosbrioon@gmail.com",
-            "address": "Purok 1, Mercado Ave., Brgy. 23, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0056",
             "name": "Bation, Irvy B.",
-            "contact_no": "0906-795-3808",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Purok 2 Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0057",
             "name": "Culla, Jornalyn T.",
-            "contact_no": "0981-374-6792",
-            "email": "jornalynculla@gmail.com",
-            "address": "Purok 2, Maanas, Medina, Misamis Oriental 9013, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0058",
             "name": "Fernandez, Angelo M.",
-            "contact_no": "0900-000-0000",
-            "email": "la.gelo.fernandez@gmail.com",
-            "address": "Purok 2, Catuan, Brgy. Lunao, Gingoog City, Misamis Oriental 9014, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0059",
             "name": "Bacor, Johnmar C.",
-            "contact_no": "0994-898-1438",
-            "email": "jesson.igbofficial@gmail.com",
-            "address": "Purok 3, Bulwa, Medina, Misamis Oriental 9013, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0060",
             "name": "Pontillo, Retchel",
-            "contact_no": "0975-760-5518",
-            "email": "retchelpontillo01@gmail.com",
-            "address": "Purok 5, Brgy. Portulin, Medina, Misamis Oriental 9013, Philippines"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0061",
             "name": "GAMOLO, JOSIAH NEIL",
-            "contact_no": 9811406013.0,
-            "email": "gamolojosiahneil@gmail.com",
-            "address": "P-1 BULWA MEDINA MIS. OR"
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0062",
             "name": "Joenas B. Nisnisan",
-            "contact_no": 9678714943.0,
+            "contact_no": null,
             "email": null,
-            "address": "Purok 4 Kyagao Lunao Gingoog City"
+            "address": null
         },
         {
             "code": "B0063",
             "name": "---",
-            "contact_no": 9674537129.0,
+            "contact_no": null,
             "email": null,
-            "address": "Lunao"
+            "address": null
+        },
+        {
+            "code": "B0039",
+            "name": "Pontillo, Retchel",
+            "contact_no": null,
+            "email": null,
+            "address": null
         },
         {
             "code": "B0064",
             "name": "Bagtong, Racky",
-            "contact_no": "n/a",
+            "contact_no": null,
             "email": null,
-            "address": "n/a"
+            "address": null
+        },
+        {
+            "code": "B0020",
+            "name": "Jabagat, Joshua A.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0002",
+            "name": "Basarte, Ian G.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0006",
+            "name": "Basarte, Aicel E.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0007",
+            "name": "Basarte, Ancel E.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0008",
+            "name": "Basarte, Ceian E.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0009",
+            "name": "Cuñado, Grace V.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0010",
+            "name": "Deña, Firm Loyd",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0011",
+            "name": "Escabarte, Celia",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0018",
+            "name": "Gialen, Dhaniela Syrhel C.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0013",
+            "name": "Libre, Jemuel S.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0017",
+            "name": "Balos, Leira Jamaica",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0043",
+            "name": "Arellano, Judy Ann S.",
+            "contact_no": null,
+            "email": null,
+            "address": null
+        },
+        {
+            "code": "B0044",
+            "name": "Alpuerto, Angel Diannie J.",
+            "contact_no": null,
+            "email": null,
+            "address": null
         }
     ],
     "loans": [
@@ -457,9 +450,9 @@
             "principal": 3982.02,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 3 month to pay.",
-            "co_maker": "Waminal, Alaxanovy",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -530,9 +523,9 @@
             "principal": 2000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 1 month to pay.",
-            "co_maker": "Calantas, Romelyn Q.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -559,13 +552,13 @@
         {
             "reference_no": "LN-0003",
             "member": "B0025",
-            "date_released": "2025-12-31",
-            "principal": 19472.75,
+            "date_released": "2026-01-16",
+            "principal": 19472.76,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 6 months to pay.",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -692,13 +685,13 @@
         {
             "reference_no": "LN-0004",
             "member": "B0022",
-            "date_released": "2025-12-31",
-            "principal": 109967.53,
+            "date_released": "2026-01-01",
+            "principal": 109967.52,
             "interest_rate": 0.05,
             "due_frequency": "monthly",
-            "purpose": "Forward to year 2026, 12 months to pay.",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -716,19 +709,19 @@
                     "principal": 9163.96,
                     "interest": 5498.38,
                     "amount": 14662.34,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000590",
+                    "pay_date": "2026-03-01"
                 },
                 {
                     "due_no": 3,
                     "due_date": "2026-04-01",
                     "principal": 9163.96,
                     "interest": 5498.38,
-                    "amount": 14662.34,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "amount": 5675.32,
+                    "paid": true,
+                    "ar": "AR-000591",
+                    "pay_date": "2026-04-01"
                 },
                 {
                     "due_no": 4,
@@ -829,9 +822,9 @@
             "principal": 15000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 4 months to pay.",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -881,7 +874,7 @@
                     "amount": 2250.0,
                     "paid": true,
                     "ar": "AR-000104",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 6,
@@ -891,7 +884,7 @@
                     "amount": 2250.0,
                     "paid": true,
                     "ar": "AR-000135",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 7,
@@ -901,7 +894,7 @@
                     "amount": 2250.0,
                     "paid": true,
                     "ar": "AR-000165",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 8,
@@ -911,7 +904,7 @@
                     "amount": 2250.0,
                     "paid": true,
                     "ar": "AR-000196",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 }
             ]
         },
@@ -922,9 +915,9 @@
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 2 months to pay.",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -975,9 +968,9 @@
             "principal": 4000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Forward to year 2026, 2 months to pay.",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1028,9 +1021,9 @@
             "principal": 7720.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Check-up",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1061,9 +1054,9 @@
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1073,7 +1066,7 @@
                     "amount": 2625.0,
                     "paid": true,
                     "ar": null,
-                    "pay_date": "2026-01-07"
+                    "pay_date": "2026-01-15"
                 },
                 {
                     "due_no": 2,
@@ -1092,11 +1085,11 @@
             "member": "B0026",
             "date_released": "2025-12-31",
             "principal": 5000.0,
-            "interest_rate": 0.025,
+            "interest_rate": 0.0,
             "due_frequency": "semi_monthly",
-            "purpose": "For New Year.",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1109,16 +1102,6 @@
                     "pay_date": "2026-01-15"
                 },
                 {
-                    "due_no": 1,
-                    "due_date": "2026-01-15",
-                    "principal": 1000.0,
-                    "interest": 125.0,
-                    "amount": 1125.0,
-                    "paid": true,
-                    "ar": null,
-                    "pay_date": "2026-01-15"
-                },
-                {
                     "due_no": 2,
                     "due_date": "2026-01-31",
                     "principal": 2500.0,
@@ -1127,6 +1110,16 @@
                     "paid": true,
                     "ar": "AR-000014",
                     "pay_date": "2026-01-31"
+                },
+                {
+                    "due_no": 3,
+                    "due_date": "2026-01-15",
+                    "principal": 1000.0,
+                    "interest": 125.0,
+                    "amount": 1125.0,
+                    "paid": true,
+                    "ar": null,
+                    "pay_date": "2026-01-15"
                 }
             ]
         },
@@ -1137,9 +1130,9 @@
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "CA6K3M - Nulo, Jereco",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1189,7 +1182,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000089",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 6,
@@ -1199,20 +1192,20 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000117",
-                    "pay_date": "2026-04-10"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0012",
             "member": "B0034",
-            "date_released": "2026-01-01",
+            "date_released": "2025-12-31",
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1239,13 +1232,13 @@
         {
             "reference_no": "LN-0013",
             "member": "B0035",
-            "date_released": "2026-01-01",
+            "date_released": "2025-12-31",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1272,13 +1265,13 @@
         {
             "reference_no": "LN-0014",
             "member": "B0033",
-            "date_released": "2026-01-07",
+            "date_released": "2026-01-16",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Check-up",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1305,13 +1298,13 @@
         {
             "reference_no": "LN-0015",
             "member": "B0036",
-            "date_released": "2026-01-07",
+            "date_released": "2026-01-16",
             "principal": 1500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1351,20 +1344,20 @@
                     "amount": 412.5,
                     "paid": true,
                     "ar": "AR-000106",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0016",
             "member": "B0028",
-            "date_released": "2026-01-15",
-            "principal": 5000.0,
+            "date_released": "2026-01-16",
+            "principal": 4999.98,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1404,7 +1397,7 @@
                     "amount": 983.33,
                     "paid": true,
                     "ar": "AR-000149",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 5,
@@ -1414,7 +1407,7 @@
                     "amount": 983.33,
                     "paid": true,
                     "ar": "AR-000325",
-                    "pay_date": "2026-07-24"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 6,
@@ -1424,20 +1417,20 @@
                     "amount": 983.33,
                     "paid": true,
                     "ar": "AR-000326",
-                    "pay_date": "2026-07-24"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0017",
             "member": "B0037",
-            "date_released": "2026-01-15",
+            "date_released": "2026-01-16",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1477,20 +1470,20 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000102",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0018",
             "member": "B0012",
-            "date_released": "2026-01-14",
+            "date_released": "2025-12-31",
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Updated form of LN-0009, from 1M to 2M.",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1540,20 +1533,20 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000121",
-                    "pay_date": "2026-04-10"
+                    "pay_date": "2026-02-28"
                 }
             ]
         },
         {
             "reference_no": "LN-0019",
             "member": "B0003",
-            "date_released": "2026-01-15",
-            "principal": 10000.0,
+            "date_released": "2026-01-16",
+            "principal": 10000.02,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1593,7 +1586,7 @@
                     "amount": 1916.67,
                     "paid": true,
                     "ar": "AR-000090",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 5,
@@ -1603,7 +1596,7 @@
                     "amount": 1916.67,
                     "paid": true,
                     "ar": "AR-000118",
-                    "pay_date": "2026-04-10"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 6,
@@ -1613,20 +1606,20 @@
                     "amount": 1916.67,
                     "paid": true,
                     "ar": "AR-000155",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0020",
             "member": "B0024",
-            "date_released": "2026-01-15",
-            "principal": 8000.0,
+            "date_released": "2026-01-16",
+            "principal": 8000.04,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1666,7 +1659,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000094",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 5,
@@ -1676,7 +1669,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000162",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 6,
@@ -1686,7 +1679,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000163",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 7,
@@ -1696,7 +1689,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000192",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 8,
@@ -1706,7 +1699,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000229",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 9,
@@ -1716,7 +1709,7 @@
                     "amount": 866.67,
                     "paid": true,
                     "ar": "AR-000275",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 10,
@@ -1757,9 +1750,9 @@
             "principal": 15000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1799,7 +1792,7 @@
                     "amount": 2875.0,
                     "paid": true,
                     "ar": "AR-000091",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 5,
@@ -1809,7 +1802,7 @@
                     "amount": 2875.0,
                     "paid": true,
                     "ar": "AR-000119",
-                    "pay_date": "2026-04-10"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 6,
@@ -1819,20 +1812,20 @@
                     "amount": 2875.0,
                     "paid": true,
                     "ar": "AR-000156",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0022",
             "member": "B0040",
-            "date_released": "2026-01-20",
+            "date_released": "2026-01-16",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1872,20 +1865,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000110",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0023",
             "member": "B0026",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1915,7 +1908,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000111",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -1925,20 +1918,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000112",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0024",
             "member": "B0041",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Other",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -1965,13 +1958,13 @@
         {
             "reference_no": "LN-0025",
             "member": "B0042",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 40000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "School Tuition",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "OTC",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2001,7 +1994,7 @@
                     "amount": 11200.0,
                     "paid": true,
                     "ar": "AR-000096",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2011,20 +2004,20 @@
                     "amount": 11200.0,
                     "paid": true,
                     "ar": "AR-000116",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0026",
             "member": "B0034",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 12000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Palit cellphone",
-            "co_maker": "Aplicador, Smith L.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2054,7 +2047,7 @@
                     "amount": 3300.0,
                     "paid": true,
                     "ar": "AR-000107",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2064,20 +2057,20 @@
                     "amount": 3300.0,
                     "paid": true,
                     "ar": "AR-000169",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0027",
             "member": "B0015",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others.",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2107,7 +2100,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000123",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2117,7 +2110,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000124",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 5,
@@ -2127,7 +2120,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000159",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 6,
@@ -2137,7 +2130,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000184",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 7,
@@ -2147,7 +2140,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000237",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 8,
@@ -2157,20 +2150,20 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000238",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0028",
             "member": "B0038",
-            "date_released": "2026-01-26",
+            "date_released": "2026-01-16",
             "principal": 8000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2210,20 +2203,20 @@
                     "amount": 2200.0,
                     "paid": true,
                     "ar": "AR-000098",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0029",
             "member": "B0029",
-            "date_released": "2026-02-01",
+            "date_released": "2026-01-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2253,7 +2246,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000108",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2263,20 +2256,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000133",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0030",
             "member": "B0030",
-            "date_released": "2026-02-01",
-            "principal": 50000.0,
+            "date_released": "2026-01-31",
+            "principal": 50000.06,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2306,7 +2299,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000087",
-                    "pay_date": "2026-03-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2316,7 +2309,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000136",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 5,
@@ -2326,7 +2319,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000166",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 6,
@@ -2336,7 +2329,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000197",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 7,
@@ -2346,7 +2339,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000225",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 8,
@@ -2356,7 +2349,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000249",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 9,
@@ -2366,7 +2359,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000277",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 10,
@@ -2376,7 +2369,7 @@
                     "amount": 3522.73,
                     "paid": true,
                     "ar": "AR-000303",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 11,
@@ -2474,9 +2467,9 @@
                     "principal": 2272.73,
                     "interest": 1250.0,
                     "amount": 3522.73,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000594",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 21,
@@ -2484,9 +2477,9 @@
                     "principal": 2272.73,
                     "interest": 1250.0,
                     "amount": 3522.73,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000602",
+                    "pay_date": "2026-12-15"
                 },
                 {
                     "due_no": 22,
@@ -2503,13 +2496,13 @@
         {
             "reference_no": "LN-0031",
             "member": "B0033",
-            "date_released": "2026-02-01",
-            "principal": 30000.0,
+            "date_released": "2026-01-31",
+            "principal": 30000.08,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2539,7 +2532,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000105",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2549,7 +2542,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000141",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 5,
@@ -2569,7 +2562,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000198",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 7,
@@ -2579,7 +2572,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000226",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 8,
@@ -2589,7 +2582,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000250",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 9,
@@ -2599,7 +2592,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000278",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 10,
@@ -2609,7 +2602,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000304",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 11,
@@ -2736,13 +2729,13 @@
         {
             "reference_no": "LN-0032",
             "member": "B0004",
-            "date_released": "2026-02-02",
-            "principal": 30000.0,
+            "date_released": "2026-01-31",
+            "principal": 30000.08,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -2772,7 +2765,7 @@
                     "amount": 2113.64,
                     "paid": true,
                     "ar": "AR-000093",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -2969,13 +2962,13 @@
         {
             "reference_no": "LN-0033",
             "member": "B0038",
-            "date_released": "2026-02-02",
+            "date_released": "2026-01-31",
             "principal": 1500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3005,20 +2998,20 @@
                     "amount": 537.5,
                     "paid": true,
                     "ar": "AR-000099",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0034",
             "member": "B0019",
-            "date_released": "2026-02-04",
-            "principal": 10000.0,
+            "date_released": "2026-01-31",
+            "principal": 9999.96,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3048,7 +3041,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000097",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -3058,7 +3051,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000128",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 5,
@@ -3068,7 +3061,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000161",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 6,
@@ -3078,7 +3071,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000191",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 7,
@@ -3088,7 +3081,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000215",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 8,
@@ -3098,7 +3091,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000241",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 9,
@@ -3108,7 +3101,7 @@
                     "amount": 1083.33,
                     "paid": true,
                     "ar": "AR-000273",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 10,
@@ -3145,13 +3138,13 @@
         {
             "reference_no": "LN-0035",
             "member": "B0024",
-            "date_released": "2026-02-05",
+            "date_released": "2026-01-31",
             "principal": 15000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Jabagat, Joshua A.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3198,13 +3191,13 @@
         {
             "reference_no": "LN-0036",
             "member": "B0045",
-            "date_released": "2026-02-06",
+            "date_released": "2026-01-31",
             "principal": 1650.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3231,13 +3224,13 @@
         {
             "reference_no": "LN-0037",
             "member": "B0026",
-            "date_released": "2026-02-16",
+            "date_released": "2026-02-13",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3257,7 +3250,7 @@
                     "amount": 275.0,
                     "paid": true,
                     "ar": "AR-000113",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 3,
@@ -3267,7 +3260,7 @@
                     "amount": 275.0,
                     "paid": true,
                     "ar": "AR-000130",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 4,
@@ -3277,20 +3270,20 @@
                     "amount": 275.0,
                     "paid": true,
                     "ar": "AR-000131",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0038",
             "member": "B0035",
-            "date_released": "2026-02-16",
+            "date_released": "2026-02-13",
             "principal": 1500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3337,13 +3330,13 @@
         {
             "reference_no": "LN-0039",
             "member": "B0014",
-            "date_released": "2026-02-16",
+            "date_released": "2026-02-13",
             "principal": 5000.0,
-            "interest_rate": 0.05,
+            "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "OTC",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3360,13 +3353,13 @@
         {
             "reference_no": "LN-0040",
             "member": "B0046",
-            "date_released": "2026-02-16",
+            "date_released": "2026-02-13",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3386,20 +3379,20 @@
                     "amount": 525.0,
                     "paid": true,
                     "ar": "AR-000095",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0041",
             "member": "B0026",
-            "date_released": "2026-02-16",
+            "date_released": "2026-02-13",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3419,7 +3412,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000114",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 3,
@@ -3429,7 +3422,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000115",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 4,
@@ -3439,20 +3432,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000132",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0042",
             "member": "B0016",
-            "date_released": "2026-03-03",
+            "date_released": "2026-02-28",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Borrowed Capital",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3462,7 +3455,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000101",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3472,7 +3465,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000126",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3482,7 +3475,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000187",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -3492,20 +3485,20 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000244",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0043",
             "member": "B0037",
-            "date_released": "2026-03-03",
+            "date_released": "2026-02-28",
             "principal": 8000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3515,7 +3508,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000103",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3525,7 +3518,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000143",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3535,7 +3528,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000172",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -3545,7 +3538,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000202",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 5,
@@ -3555,7 +3548,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000223",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 6,
@@ -3565,7 +3558,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000247",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 7,
@@ -3575,7 +3568,7 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000280",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 8,
@@ -3585,20 +3578,20 @@
                     "amount": 1200.0,
                     "paid": true,
                     "ar": "AR-000299",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0044",
             "member": "B0047",
-            "date_released": "2026-03-03",
+            "date_released": "2026-02-28",
             "principal": 30000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Tuition Fee",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3608,7 +3601,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000088",
-                    "pay_date": "2026-03-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3618,7 +3611,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000148",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3628,7 +3621,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000154",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -3638,7 +3631,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000206",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 5,
@@ -3648,7 +3641,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000240",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 6,
@@ -3658,7 +3651,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000287",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 7,
@@ -3668,7 +3661,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000288",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 8,
@@ -3678,7 +3671,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000289",
-                    "pay_date": "2026-07-01"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 9,
@@ -3688,7 +3681,7 @@
                     "amount": 2775.0,
                     "paid": true,
                     "ar": "AR-000324",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-07-15"
                 },
                 {
                     "due_no": 10,
@@ -3765,13 +3758,13 @@
         {
             "reference_no": "LN-0045",
             "member": "B0026",
-            "date_released": "2026-03-03",
+            "date_released": "2026-02-28",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3788,13 +3781,13 @@
         {
             "reference_no": "LN-0046",
             "member": "B0029",
-            "date_released": "2026-03-04",
+            "date_released": "2026-02-28",
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Basarte, Ceian E.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3804,7 +3797,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000109",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3814,7 +3807,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000134",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3824,7 +3817,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000164",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -3834,7 +3827,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000194",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 5,
@@ -3844,7 +3837,7 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000231",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 6,
@@ -3854,20 +3847,20 @@
                     "amount": 1150.0,
                     "paid": true,
                     "ar": "AR-000256",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0047",
             "member": "B0031",
-            "date_released": "2026-03-05",
+            "date_released": "2026-02-28",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3877,7 +3870,7 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000137",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3887,20 +3880,20 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000138",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0048",
             "member": "B0031",
-            "date_released": "2026-03-05",
-            "principal": 500.0,
+            "date_released": "2026-02-28",
+            "principal": 500.01,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3910,7 +3903,7 @@
                     "amount": 179.17,
                     "paid": true,
                     "ar": "AR-000139",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3920,7 +3913,7 @@
                     "amount": 179.17,
                     "paid": true,
                     "ar": "AR-000140",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3930,20 +3923,20 @@
                     "amount": 179.17,
                     "paid": true,
                     "ar": "AR-000167",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0049",
             "member": "B0003",
-            "date_released": "2026-03-05",
-            "principal": 50000.0,
+            "date_released": "2026-02-28",
+            "principal": 50000.04,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -3953,7 +3946,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000092",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -3963,7 +3956,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000120",
-                    "pay_date": "2026-04-10"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -3973,7 +3966,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000157",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -3983,7 +3976,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000181",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 5,
@@ -3993,7 +3986,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000233",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 6,
@@ -4003,7 +3996,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000258",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 7,
@@ -4013,7 +4006,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000265",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 8,
@@ -4023,7 +4016,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000312",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 9,
@@ -4070,13 +4063,13 @@
         {
             "reference_no": "LN-0050",
             "member": "B0038",
-            "date_released": "2026-03-14",
+            "date_released": "2026-02-28",
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4086,7 +4079,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000100",
-                    "pay_date": "2026-03-17"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 2,
@@ -4096,7 +4089,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000144",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 3,
@@ -4106,7 +4099,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000173",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 4,
@@ -4116,20 +4109,20 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000203",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0051",
             "member": "B0005",
-            "date_released": "2026-02-09",
-            "principal": 50000.0,
+            "date_released": "2026-01-31",
+            "principal": 50000.04,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4159,7 +4152,7 @@
                     "amount": 1250.0,
                     "paid": true,
                     "ar": null,
-                    "pay_date": "2026-03-24"
+                    "pay_date": "2026-03-15"
                 },
                 {
                     "due_no": 4,
@@ -4179,7 +4172,7 @@
                     "amount": 22083.35,
                     "paid": true,
                     "ar": "AR-000177",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 6,
@@ -4189,7 +4182,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000182",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 7,
@@ -4199,7 +4192,7 @@
                     "amount": 5416.67,
                     "paid": true,
                     "ar": "AR-000262",
-                    "pay_date": "2026-06-11"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 8,
@@ -4229,7 +4222,7 @@
                     "amount": 13750.01,
                     "paid": true,
                     "ar": "AR-000321",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 11,
@@ -4260,9 +4253,9 @@
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4272,7 +4265,7 @@
                     "amount": 525.0,
                     "paid": true,
                     "ar": "AR-000142",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4282,7 +4275,7 @@
                     "amount": 525.0,
                     "paid": true,
                     "ar": "AR-000170",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
@@ -4293,9 +4286,9 @@
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4305,7 +4298,7 @@
                     "amount": 1025.0,
                     "paid": true,
                     "ar": "AR-000150",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 }
             ]
         },
@@ -4313,12 +4306,12 @@
             "reference_no": "LN-0054",
             "member": "B0004",
             "date_released": "2026-03-16",
-            "principal": 15000.0,
+            "principal": 14999.94,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4506,12 +4499,12 @@
             "reference_no": "LN-0055",
             "member": "B0024",
             "date_released": "2026-03-16",
-            "principal": 20000.0,
+            "principal": 19999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Tuition Fee",
-            "co_maker": "Demata, Jelltrod L.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4521,7 +4514,7 @@
                     "amount": 1611.11,
                     "paid": true,
                     "ar": "AR-000129",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4531,7 +4524,7 @@
                     "amount": 1611.11,
                     "paid": true,
                     "ar": "AR-000193",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4541,7 +4534,7 @@
                     "amount": 1611.11,
                     "paid": true,
                     "ar": "AR-000230",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -4551,7 +4544,7 @@
                     "amount": 1611.11,
                     "paid": true,
                     "ar": "AR-000274",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 5,
@@ -4609,9 +4602,9 @@
                     "principal": 1111.11,
                     "interest": 500.0,
                     "amount": 1611.11,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000600",
+                    "pay_date": "2026-08-15"
                 },
                 {
                     "due_no": 11,
@@ -4619,9 +4612,9 @@
                     "principal": 1111.11,
                     "interest": 500.0,
                     "amount": 1611.11,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000607",
+                    "pay_date": "2026-08-31"
                 },
                 {
                     "due_no": 12,
@@ -4702,9 +4695,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4714,7 +4707,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000122",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4724,7 +4717,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000158",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4734,7 +4727,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000183",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -4744,7 +4737,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000235",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
@@ -4755,9 +4748,9 @@
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "PAY BILLS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4767,7 +4760,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000125",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4777,7 +4770,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000160",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4787,7 +4780,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000185",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -4797,7 +4790,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000186",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 5,
@@ -4807,7 +4800,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000266",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 6,
@@ -4817,7 +4810,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000267",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 }
             ]
         },
@@ -4828,9 +4821,9 @@
             "principal": 2500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "IPALIT SA NEEDS SA BATA (BAYARAN WITHIN 15 DAYS)",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4840,7 +4833,7 @@
                     "amount": 1312.5,
                     "paid": true,
                     "ar": "AR-000146",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4850,7 +4843,7 @@
                     "amount": 1312.5,
                     "paid": true,
                     "ar": "AR-000147",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-04-15"
                 }
             ]
         },
@@ -4861,9 +4854,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Funds",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4873,7 +4866,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000127",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4883,7 +4876,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000188",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4893,7 +4886,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000219",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -4903,20 +4896,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000245",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0060",
             "member": "B0042",
-            "date_released": "2026-03-18",
+            "date_released": "2026-03-16",
             "principal": 20000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "OTC",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4926,7 +4919,7 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000152",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4936,7 +4929,7 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000153",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4946,7 +4939,7 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000178",
-                    "pay_date": "2026-05-05"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -4956,20 +4949,20 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000209",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0061",
             "member": "B0038",
-            "date_released": "2026-03-18",
+            "date_released": "2026-03-16",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -4979,7 +4972,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000145",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -4989,7 +4982,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000174",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -4999,7 +4992,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000204",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -5009,20 +5002,20 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000217",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0062",
             "member": "B0049",
-            "date_released": "2026-03-18",
+            "date_released": "2026-03-16",
             "principal": 5500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5032,7 +5025,7 @@
                     "amount": 1512.5,
                     "paid": true,
                     "ar": "AR-000151",
-                    "pay_date": "2026-04-13"
+                    "pay_date": "2026-03-31"
                 },
                 {
                     "due_no": 2,
@@ -5042,7 +5035,7 @@
                     "amount": 1512.5,
                     "paid": true,
                     "ar": "AR-000175",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 3,
@@ -5052,7 +5045,7 @@
                     "amount": 1512.5,
                     "paid": true,
                     "ar": "AR-000207",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 4,
@@ -5062,20 +5055,20 @@
                     "amount": 1512.5,
                     "paid": true,
                     "ar": "AR-000234",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0063",
             "member": "B0036",
-            "date_released": "2026-04-01",
+            "date_released": "2026-03-31",
             "principal": 4000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
-            "co_maker": "Dumaluan, Ryan",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5085,7 +5078,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000171",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5095,7 +5088,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000201",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 3,
@@ -5105,7 +5098,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000227",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 4,
@@ -5115,7 +5108,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000254",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 5,
@@ -5125,7 +5118,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000279",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 6,
@@ -5135,7 +5128,7 @@
                     "amount": 600.0,
                     "paid": true,
                     "ar": "AR-000307",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 7,
@@ -5162,13 +5155,13 @@
         {
             "reference_no": "LN-0064",
             "member": "B0050",
-            "date_released": "2026-04-01",
+            "date_released": "2026-03-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5178,7 +5171,7 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000176",
-                    "pay_date": "2026-04-22"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5188,20 +5181,20 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000208",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0065",
             "member": "B0042",
-            "date_released": "2026-04-01",
-            "principal": 20000.0,
-            "interest_rate": 0.03,
+            "date_released": "2026-03-31",
+            "principal": 25157.19,
+            "interest_rate": 0.0239,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "OTC",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5211,7 +5204,7 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000179",
-                    "pay_date": "2026-05-05"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5221,7 +5214,7 @@
                     "amount": 2600.0,
                     "paid": true,
                     "ar": "AR-000205",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 3,
@@ -5231,7 +5224,7 @@
                     "amount": 5600.0,
                     "paid": true,
                     "ar": "AR-000210",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 4,
@@ -5241,7 +5234,7 @@
                     "amount": 6442.81,
                     "paid": true,
                     "ar": "AR-000286",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 5,
@@ -5258,13 +5251,13 @@
         {
             "reference_no": "LN-0066",
             "member": "B0034",
-            "date_released": "2026-04-01",
+            "date_released": "2026-03-31",
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5274,7 +5267,7 @@
                     "amount": 1650.0,
                     "paid": true,
                     "ar": "AR-000199",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5284,7 +5277,7 @@
                     "amount": 1650.0,
                     "paid": true,
                     "ar": "AR-000200",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 3,
@@ -5294,7 +5287,7 @@
                     "amount": 1650.0,
                     "paid": true,
                     "ar": "AR-000228",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 4,
@@ -5304,20 +5297,20 @@
                     "amount": 1650.0,
                     "paid": true,
                     "ar": "AR-000255",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0067",
             "member": "B0016",
-            "date_released": "2026-04-01",
+            "date_released": "2026-03-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5327,7 +5320,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000189",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5337,7 +5330,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000220",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 3,
@@ -5347,7 +5340,7 @@
                     "amount": 550.0,
                     "paid": true,
                     "ar": "AR-000268",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 4,
@@ -5368,9 +5361,9 @@
             "principal": 20000.0,
             "interest_rate": 0.09,
             "due_frequency": "monthly",
-            "purpose": "Emergency Fund",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5380,7 +5373,7 @@
                     "amount": 11800.0,
                     "paid": true,
                     "ar": "AR-000180",
-                    "pay_date": "2026-05-12"
+                    "pay_date": "2026-04-26"
                 },
                 {
                     "due_no": 2,
@@ -5390,20 +5383,20 @@
                     "amount": 11800.0,
                     "paid": true,
                     "ar": "AR-000292",
-                    "pay_date": "2026-07-10"
+                    "pay_date": "2026-05-26"
                 }
             ]
         },
         {
             "reference_no": "LN-0069",
             "member": "B0026",
-            "date_released": "2026-04-02",
+            "date_released": "2026-03-31",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Para bunyag",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5570,13 +5563,13 @@
         {
             "reference_no": "LN-0070",
             "member": "B0016",
-            "date_released": "2026-04-11",
+            "date_released": "2026-03-31",
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5586,7 +5579,7 @@
                     "amount": 650.0,
                     "paid": true,
                     "ar": "AR-000190",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-15"
                 },
                 {
                     "due_no": 2,
@@ -5596,7 +5589,7 @@
                     "amount": 650.0,
                     "paid": true,
                     "ar": "AR-000221",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 3,
@@ -5606,7 +5599,7 @@
                     "amount": 650.0,
                     "paid": true,
                     "ar": "AR-000269",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 4,
@@ -5616,7 +5609,7 @@
                     "amount": 650.0,
                     "paid": true,
                     "ar": "AR-000270",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 5,
@@ -5626,7 +5619,7 @@
                     "amount": 650.0,
                     "paid": true,
                     "ar": "AR-000271",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 6,
@@ -5703,13 +5696,13 @@
         {
             "reference_no": "LN-0071",
             "member": "B0052",
-            "date_released": "2026-04-16",
+            "date_released": "2026-04-15",
             "principal": 20000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Birthday Celebration",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5719,7 +5712,7 @@
                     "amount": 1750.0,
                     "paid": true,
                     "ar": "AR-000236",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 2,
@@ -5729,7 +5722,7 @@
                     "amount": 1750.0,
                     "paid": true,
                     "ar": "AR-000259",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 3,
@@ -5739,7 +5732,7 @@
                     "amount": 1750.0,
                     "paid": true,
                     "ar": "AR-000260",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 4,
@@ -5749,7 +5742,7 @@
                     "amount": 1750.0,
                     "paid": true,
                     "ar": "AR-000285",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 5,
@@ -5759,7 +5752,7 @@
                     "amount": 1750.0,
                     "paid": true,
                     "ar": "AR-000317",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 6,
@@ -5857,9 +5850,9 @@
                     "principal": 1250.0,
                     "interest": 500.0,
                     "amount": 1750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000599",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 16,
@@ -5867,22 +5860,22 @@
                     "principal": 1250.0,
                     "interest": 500.0,
                     "amount": 1750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000610",
+                    "pay_date": "2026-12-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0072",
             "member": "B0029",
-            "date_released": "2026-04-16",
-            "principal": 4000.0,
+            "date_released": "2026-04-15",
+            "principal": 4000.02,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5892,7 +5885,7 @@
                     "amount": 766.67,
                     "paid": true,
                     "ar": "AR-000195",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 2,
@@ -5902,7 +5895,7 @@
                     "amount": 766.67,
                     "paid": true,
                     "ar": "AR-000232",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 3,
@@ -5912,7 +5905,7 @@
                     "amount": 766.67,
                     "paid": true,
                     "ar": "AR-000257",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 4,
@@ -5922,7 +5915,7 @@
                     "amount": 766.67,
                     "paid": true,
                     "ar": "AR-000276",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 5,
@@ -5949,13 +5942,13 @@
         {
             "reference_no": "LN-0073",
             "member": "B0041",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "School expenses",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -5965,7 +5958,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000222",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -5975,7 +5968,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000246",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 3,
@@ -5985,7 +5978,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000283",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 4,
@@ -5995,20 +5988,20 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000297",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0074",
             "member": "B0019",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6018,7 +6011,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000216",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6028,7 +6021,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000242",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 3,
@@ -6038,7 +6031,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000272",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 4,
@@ -6048,7 +6041,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000293",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 5,
@@ -6075,13 +6068,13 @@
         {
             "reference_no": "LN-0075",
             "member": "B0040",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 1500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "motorcycle payment ",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6091,7 +6084,7 @@
                     "amount": 412.5,
                     "paid": true,
                     "ar": "AR-000239",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6101,7 +6094,7 @@
                     "amount": 412.5,
                     "paid": true,
                     "ar": "AR-000261",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 3,
@@ -6111,7 +6104,7 @@
                     "amount": 412.5,
                     "paid": true,
                     "ar": "AR-000282",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 4,
@@ -6121,20 +6114,20 @@
                     "amount": 412.5,
                     "paid": true,
                     "ar": "AR-000320",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0077",
             "member": "B0012",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6144,7 +6137,7 @@
                     "amount": 525.0,
                     "paid": true,
                     "ar": "AR-000252",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6154,20 +6147,20 @@
                     "amount": 525.0,
                     "paid": true,
                     "ar": "AR-000253",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0078",
             "member": "B0048",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6177,7 +6170,7 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000224",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6187,20 +6180,20 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000248",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0079",
             "member": "B0038",
-            "date_released": "2026-05-01",
-            "principal": 20000.0,
+            "date_released": "2026-04-30",
+            "principal": 19999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6210,7 +6203,7 @@
                     "amount": 1928.57,
                     "paid": true,
                     "ar": "AR-000218",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6220,7 +6213,7 @@
                     "amount": 1928.57,
                     "paid": true,
                     "ar": "AR-000243",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 3,
@@ -6230,7 +6223,7 @@
                     "amount": 1928.57,
                     "paid": true,
                     "ar": "AR-000281",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 4,
@@ -6240,7 +6233,7 @@
                     "amount": 1928.57,
                     "paid": true,
                     "ar": "AR-000296",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 5,
@@ -6338,22 +6331,22 @@
                     "principal": 1428.57,
                     "interest": 500.0,
                     "amount": 1928.57,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000592",
+                    "pay_date": "2026-11-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0080",
             "member": "B0053",
-            "date_released": "2026-05-01",
+            "date_released": "2026-04-30",
             "principal": 6000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Pabrigar, Ivy Jane T.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6363,7 +6356,7 @@
                     "amount": 780.0,
                     "paid": true,
                     "ar": "AR-000211",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-05-15"
                 },
                 {
                     "due_no": 2,
@@ -6373,7 +6366,7 @@
                     "amount": 780.0,
                     "paid": true,
                     "ar": "AR-000212",
-                    "pay_date": "2026-06-03"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 3,
@@ -6383,7 +6376,7 @@
                     "amount": 780.0,
                     "paid": true,
                     "ar": "AR-000264",
-                    "pay_date": "2026-06-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 4,
@@ -6393,7 +6386,7 @@
                     "amount": 780.0,
                     "paid": true,
                     "ar": "AR-000291",
-                    "pay_date": "2026-07-01"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 5,
@@ -6403,7 +6396,7 @@
                     "amount": 780.0,
                     "paid": true,
                     "ar": "AR-000327",
-                    "pay_date": "2026-07-30"
+                    "pay_date": "2026-07-15"
                 },
                 {
                     "due_no": 6,
@@ -6464,9 +6457,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Plan",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6517,9 +6510,9 @@
             "principal": 4000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6529,7 +6522,7 @@
                     "amount": 1100.0,
                     "paid": true,
                     "ar": "AR-000251",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 2,
@@ -6539,7 +6532,7 @@
                     "amount": 1100.0,
                     "paid": true,
                     "ar": "AR-000284",
-                    "pay_date": "2026-06-20"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 3,
@@ -6549,7 +6542,7 @@
                     "amount": 1100.0,
                     "paid": true,
                     "ar": "AR-000305",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 4,
@@ -6570,9 +6563,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6619,13 +6612,13 @@
         {
             "reference_no": "LN-0084",
             "member": "B0029",
-            "date_released": "2026-05-18",
+            "date_released": "2026-05-16",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Fiesta Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6635,7 +6628,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000309",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-05-31"
                 },
                 {
                     "due_no": 2,
@@ -6645,7 +6638,7 @@
                     "amount": 1500.0,
                     "paid": true,
                     "ar": "AR-000310",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 3,
@@ -6712,13 +6705,13 @@
         {
             "reference_no": "LN-0085",
             "member": "B0054",
-            "date_released": "2026-06-01",
+            "date_released": "2026-05-31",
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6728,7 +6721,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000318",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -6738,7 +6731,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000319",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 3,
@@ -6765,13 +6758,13 @@
         {
             "reference_no": "LN-0086",
             "member": "B0055",
-            "date_released": "2026-06-01",
+            "date_released": "2026-05-31",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6781,7 +6774,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000315",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -6791,7 +6784,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000316",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 3,
@@ -6818,13 +6811,13 @@
         {
             "reference_no": "LN-0087",
             "member": "B0019",
-            "date_released": "2026-06-01",
+            "date_released": "2026-05-31",
             "principal": 8000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6834,7 +6827,7 @@
                     "amount": 1000.0,
                     "paid": true,
                     "ar": "AR-000294",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -6844,7 +6837,7 @@
                     "amount": 1000.0,
                     "paid": true,
                     "ar": "AR-000295",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 3,
@@ -6931,13 +6924,13 @@
         {
             "reference_no": "LN-0088",
             "member": "B0026",
-            "date_released": "2026-06-01",
+            "date_released": "2026-05-31",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -6984,13 +6977,13 @@
         {
             "reference_no": "LN-0089",
             "member": "B0048",
-            "date_released": "2026-06-01",
+            "date_released": "2026-05-31",
             "principal": 2500.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7000,7 +6993,7 @@
                     "amount": 687.5,
                     "paid": true,
                     "ar": "AR-000300",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -7010,7 +7003,7 @@
                     "amount": 687.5,
                     "paid": true,
                     "ar": "AR-000301",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 3,
@@ -7037,13 +7030,13 @@
         {
             "reference_no": "LN-0090",
             "member": "B0036",
-            "date_released": "2026-06-03",
-            "principal": 20000.0,
+            "date_released": "2026-05-31",
+            "principal": 19999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Dugang Cash para motor",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7053,7 +7046,7 @@
                     "amount": 1928.57,
                     "paid": true,
                     "ar": "AR-000308",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -7191,12 +7184,12 @@
             "reference_no": "LN-0091",
             "member": "B0056",
             "date_released": "2026-06-04",
-            "principal": 10000.0,
+            "principal": 10000.02,
             "interest_rate": 0.1,
             "due_frequency": "monthly",
-            "purpose": "Emergency Fund",
-            "co_maker": "Basarte, Ian G.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7263,13 +7256,13 @@
         {
             "reference_no": "LN-0092",
             "member": "B0014",
-            "date_released": "2026-06-04",
+            "date_released": "2026-05-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7279,7 +7272,7 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000263",
-                    "pay_date": "2026-06-17"
+                    "pay_date": "2026-06-15"
                 },
                 {
                     "due_no": 2,
@@ -7289,20 +7282,20 @@
                     "amount": 1050.0,
                     "paid": true,
                     "ar": "AR-000314",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0093",
             "member": "B0004",
-            "date_released": "2026-04-22",
+            "date_released": "2026-04-15",
             "principal": 30000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Void: LN-0076, New & Updated Form.",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7312,7 +7305,7 @@
                     "amount": 15750.0,
                     "paid": true,
                     "ar": "AR-000213",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-04-30"
                 },
                 {
                     "due_no": 2,
@@ -7322,20 +7315,20 @@
                     "amount": 15750.0,
                     "paid": true,
                     "ar": "AR-000214",
-                    "pay_date": "2026-06-10"
+                    "pay_date": "2026-05-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0094",
             "member": "B0003",
-            "date_released": "2026-07-01",
+            "date_released": "2026-06-30",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7362,13 +7355,13 @@
         {
             "reference_no": "LN-0095",
             "member": "B0047",
-            "date_released": "2026-06-16",
-            "principal": 40000.0,
+            "date_released": "2026-06-15",
+            "principal": 39999.96,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Loan for abroad.",
-            "co_maker": "Nuñez, Angelica G.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7378,7 +7371,7 @@
                     "amount": 4533.33,
                     "paid": true,
                     "ar": "AR-000290",
-                    "pay_date": "2026-07-01"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7499,9 +7492,9 @@
             "principal": 20000.0,
             "interest_rate": 0.03,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Loan",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "OTC",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7511,7 +7504,7 @@
                     "amount": 10600.0,
                     "paid": true,
                     "ar": "AR-000329",
-                    "pay_date": "2026-07-31"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7521,7 +7514,7 @@
                     "amount": 10600.0,
                     "paid": true,
                     "ar": "AR-000330",
-                    "pay_date": "2026-07-31"
+                    "pay_date": "2026-07-15"
                 }
             ]
         },
@@ -7532,9 +7525,9 @@
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Jeffrey R. Nulo - pam palit gatas.",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7544,7 +7537,7 @@
                     "amount": 1375.0,
                     "paid": true,
                     "ar": "AR-000311",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7581,13 +7574,13 @@
         {
             "reference_no": "LN-0098",
             "member": "B0058",
-            "date_released": "2026-06-19",
+            "date_released": "2026-06-15",
             "principal": 30000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Salary Deduction",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7597,7 +7590,7 @@
                     "amount": 5750.0,
                     "paid": true,
                     "ar": "AR-000306",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7654,13 +7647,13 @@
         {
             "reference_no": "LN-0099",
             "member": "B0049",
-            "date_released": "2026-06-19",
+            "date_released": "2026-06-15",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "For Birthday",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7670,7 +7663,7 @@
                     "amount": 1250.0,
                     "paid": true,
                     "ar": "AR-000313",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7767,13 +7760,13 @@
         {
             "reference_no": "LN-0100",
             "member": "B0048",
-            "date_released": "2026-06-19",
+            "date_released": "2026-06-15",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7783,7 +7776,7 @@
                     "amount": 575.0,
                     "paid": true,
                     "ar": "AR-000302",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7840,13 +7833,13 @@
         {
             "reference_no": "LN-0101",
             "member": "B0041",
-            "date_released": "2026-06-19",
-            "principal": 5000.0,
+            "date_released": "2026-06-15",
+            "principal": 4999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7856,7 +7849,7 @@
                     "amount": 958.33,
                     "paid": true,
                     "ar": "AR-000298",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7913,13 +7906,13 @@
         {
             "reference_no": "LN-0102",
             "member": "B0024",
-            "date_released": "2026-06-19",
+            "date_released": "2026-06-15",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7946,13 +7939,13 @@
         {
             "reference_no": "LN-0103",
             "member": "B0032",
-            "date_released": "2026-06-19",
+            "date_released": "2026-06-15",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -7962,7 +7955,7 @@
                     "amount": 825.0,
                     "paid": true,
                     "ar": "AR-000322",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -7999,13 +7992,13 @@
         {
             "reference_no": "LN-0104",
             "member": "B0059",
-            "date_released": "2026-06-19",
-            "principal": 5000.0,
+            "date_released": "2026-06-15",
+            "principal": 4999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8015,7 +8008,7 @@
                     "amount": 958.33,
                     "paid": true,
                     "ar": "AR-000323",
-                    "pay_date": "2026-07-17"
+                    "pay_date": "2026-06-30"
                 },
                 {
                     "due_no": 2,
@@ -8072,13 +8065,13 @@
         {
             "reference_no": "LN-0105",
             "member": "B0029",
-            "date_released": "2026-07-01",
+            "date_released": "2026-06-30",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8129,9 +8122,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8139,9 +8132,9 @@
                     "principal": 2000.0,
                     "interest": 50.0,
                     "amount": 2050.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000596",
+                    "pay_date": "2026-07-31"
                 }
             ]
         },
@@ -8152,9 +8145,9 @@
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8205,9 +8198,9 @@
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency Fund",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8275,9 +8268,9 @@
                     "principal": 600.0,
                     "interest": 150.0,
                     "amount": 750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000574",
+                    "pay_date": "2026-10-31"
                 },
                 {
                     "due_no": 8,
@@ -8285,9 +8278,9 @@
                     "principal": 600.0,
                     "interest": 150.0,
                     "amount": 750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000575",
+                    "pay_date": "2026-11-15"
                 },
                 {
                     "due_no": 9,
@@ -8295,9 +8288,9 @@
                     "principal": 600.0,
                     "interest": 150.0,
                     "amount": 750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000576",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 10,
@@ -8305,9 +8298,9 @@
                     "principal": 600.0,
                     "interest": 150.0,
                     "amount": 750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000577",
+                    "pay_date": "2026-12-15"
                 }
             ]
         },
@@ -8318,9 +8311,9 @@
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency - na hospital ang asawa.",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8371,9 +8364,9 @@
             "principal": 6000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8420,13 +8413,13 @@
         {
             "reference_no": "LN-0111",
             "member": "B0040",
-            "date_released": "2026-07-17",
+            "date_released": "2026-07-16",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency - Released via FT (GCash)",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8493,13 +8486,13 @@
         {
             "reference_no": "LN-0112",
             "member": "B0037",
-            "date_released": "2026-07-21",
+            "date_released": "2026-07-16",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Emergency",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8526,13 +8519,13 @@
         {
             "reference_no": "LN-0113",
             "member": "B0001",
-            "date_released": "2026-07-20",
+            "date_released": "2026-07-16",
             "principal": 60000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "OTC",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8619,13 +8612,13 @@
         {
             "reference_no": "LN-0114",
             "member": "B0057",
-            "date_released": "2026-07-31",
+            "date_released": "2026-07-16",
             "principal": 20000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "Others",
-            "co_maker": "Nulo, Jesson R.",
-            "collection_method": "Fund Transfer",
+            "purpose": null,
+            "co_maker": null,
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8652,13 +8645,13 @@
         {
             "reference_no": "LN-0115",
             "member": "B0029",
-            "date_released": "2026-08-01",
+            "date_released": "2026-07-31",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8725,13 +8718,13 @@
         {
             "reference_no": "LN-0116",
             "member": "B0014",
-            "date_released": "2026-08-01",
+            "date_released": "2026-07-31",
             "principal": 1700.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8762,9 +8755,9 @@
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "EMERGENCY",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8822,9 +8815,9 @@
                     "principal": 1250.0,
                     "interest": 250.0,
                     "amount": 1500.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000578",
+                    "pay_date": "2026-11-15"
                 },
                 {
                     "due_no": 7,
@@ -8832,9 +8825,9 @@
                     "principal": 1250.0,
                     "interest": 250.0,
                     "amount": 1500.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000579",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 8,
@@ -8842,9 +8835,9 @@
                     "principal": 1250.0,
                     "interest": 250.0,
                     "amount": 1500.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000580",
+                    "pay_date": "2026-12-15"
                 }
             ]
         },
@@ -8855,9 +8848,9 @@
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8885,12 +8878,12 @@
             "reference_no": "LN-0119",
             "member": "B0003",
             "date_released": "2026-08-16",
-            "principal": 10000.0,
+            "principal": 10000.02,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8961,9 +8954,9 @@
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -8991,9 +8984,9 @@
                     "principal": 1250.0,
                     "interest": 125.0,
                     "amount": 1375.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000595",
+                    "pay_date": "2026-09-30"
                 },
                 {
                     "due_no": 4,
@@ -9001,22 +8994,22 @@
                     "principal": 1250.0,
                     "interest": 125.0,
                     "amount": 1375.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000603",
+                    "pay_date": "2026-10-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0121",
             "member": "B0012",
-            "date_released": "2026-09-01",
+            "date_released": "2026-08-31",
             "principal": 60000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9263,13 +9256,13 @@
         {
             "reference_no": "LN-0122",
             "member": "B0014",
-            "date_released": "2026-09-01",
+            "date_released": "2026-08-31",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9336,13 +9329,13 @@
         {
             "reference_no": "LN-0124",
             "member": "B0038",
-            "date_released": "2026-09-04",
+            "date_released": "2026-08-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9369,13 +9362,13 @@
         {
             "reference_no": "LN-0125",
             "member": "B0054",
-            "date_released": "2026-09-04",
+            "date_released": "2026-08-31",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9402,13 +9395,13 @@
         {
             "reference_no": "LN-0126",
             "member": "B0041",
-            "date_released": "2026-09-04",
-            "principal": 4000.0,
+            "date_released": "2026-08-31",
+            "principal": 4000.02,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9475,13 +9468,13 @@
         {
             "reference_no": "LN-0127",
             "member": "B0061",
-            "date_released": "2026-09-07",
+            "date_released": "2026-08-31",
             "principal": 10000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9539,9 +9532,9 @@
                     "principal": 1250.0,
                     "interest": 250.0,
                     "amount": 1500.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000606",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 7,
@@ -9568,13 +9561,13 @@
         {
             "reference_no": "LN-0128",
             "member": "B0048",
-            "date_released": "2026-09-16",
+            "date_released": "2026-09-15",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "EMERGENCY",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9612,22 +9605,22 @@
                     "principal": 750.0,
                     "interest": 75.0,
                     "amount": 825.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000581",
+                    "pay_date": "2026-11-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0129",
             "member": "B0014",
-            "date_released": "2026-09-17",
+            "date_released": "2026-09-15",
             "principal": 8000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9674,13 +9667,13 @@
         {
             "reference_no": "LN-0130",
             "member": "B0048",
-            "date_released": "2026-09-21",
-            "principal": 4000.0,
+            "date_released": "2026-09-15",
+            "principal": 4000.02,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9708,9 +9701,9 @@
                     "principal": 666.67,
                     "interest": 100.0,
                     "amount": 766.67,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000582",
+                    "pay_date": "2026-10-31"
                 },
                 {
                     "due_no": 4,
@@ -9718,9 +9711,9 @@
                     "principal": 666.67,
                     "interest": 100.0,
                     "amount": 766.67,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000583",
+                    "pay_date": "2026-11-15"
                 },
                 {
                     "due_no": 5,
@@ -9728,9 +9721,9 @@
                     "principal": 666.67,
                     "interest": 100.0,
                     "amount": 766.67,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000584",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 6,
@@ -9738,9 +9731,9 @@
                     "principal": 666.67,
                     "interest": 100.0,
                     "amount": 766.67,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000585",
+                    "pay_date": "2026-12-15"
                 }
             ]
         },
@@ -9748,12 +9741,12 @@
             "reference_no": "LN-0131",
             "member": "B0062",
             "date_released": "2026-09-22",
-            "principal": 5000.0,
+            "principal": 5000.04,
             "interest_rate": 0.0125,
             "due_frequency": "weekly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9880,13 +9873,13 @@
         {
             "reference_no": "LN-0132",
             "member": "B0060",
-            "date_released": "2026-09-22",
+            "date_released": "2026-09-15",
             "principal": 5000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9937,9 +9930,9 @@
             "principal": 30000.0,
             "interest_rate": 0.03,
             "due_frequency": "monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Fund Transfer",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -9996,13 +9989,13 @@
         {
             "reference_no": "LN-0134",
             "member": "B0033",
-            "date_released": "2026-09-25",
+            "date_released": "2026-09-15",
             "principal": 24795.48,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10030,9 +10023,9 @@
                     "principal": 2066.29,
                     "interest": 619.89,
                     "amount": 2686.18,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000604",
+                    "pay_date": "2026-10-31"
                 },
                 {
                     "due_no": 4,
@@ -10129,13 +10122,13 @@
         {
             "reference_no": "LN-0135",
             "member": "B0046",
-            "date_released": "2026-10-01",
+            "date_released": "2026-09-30",
             "principal": 750.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "EMERGENCY",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10162,13 +10155,13 @@
         {
             "reference_no": "LN-0136",
             "member": "B0048",
-            "date_released": "2026-10-06",
+            "date_released": "2026-09-30",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "EMERGENCY",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10176,9 +10169,9 @@
                     "principal": 500.0,
                     "interest": 50.0,
                     "amount": 550.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000586",
+                    "pay_date": "2026-10-15"
                 },
                 {
                     "due_no": 2,
@@ -10186,9 +10179,9 @@
                     "principal": 500.0,
                     "interest": 50.0,
                     "amount": 550.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000587",
+                    "pay_date": "2026-10-31"
                 },
                 {
                     "due_no": 3,
@@ -10196,9 +10189,9 @@
                     "principal": 500.0,
                     "interest": 50.0,
                     "amount": 550.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000588",
+                    "pay_date": "2026-11-15"
                 },
                 {
                     "due_no": 4,
@@ -10206,22 +10199,22 @@
                     "principal": 500.0,
                     "interest": 50.0,
                     "amount": 550.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000589",
+                    "pay_date": "2026-11-30"
                 }
             ]
         },
         {
             "reference_no": "LN-0137",
             "member": "B0039",
-            "date_released": "2026-10-08",
+            "date_released": "2026-09-30",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10229,9 +10222,9 @@
                     "principal": 1000.0,
                     "interest": 50.0,
                     "amount": 1050.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000598",
+                    "pay_date": "2026-10-15"
                 },
                 {
                     "due_no": 2,
@@ -10239,22 +10232,22 @@
                     "principal": 1000.0,
                     "interest": 50.0,
                     "amount": 1050.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000609",
+                    "pay_date": "2026-10-31"
                 }
             ]
         },
         {
             "reference_no": "LN-0138",
             "member": "B0029",
-            "date_released": "2026-10-09",
-            "principal": 5000.0,
+            "date_released": "2026-09-30",
+            "principal": 4999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10292,9 +10285,9 @@
                     "principal": 833.33,
                     "interest": 125.0,
                     "amount": 958.33,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000597",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 5,
@@ -10302,9 +10295,9 @@
                     "principal": 833.33,
                     "interest": 125.0,
                     "amount": 958.33,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000608",
+                    "pay_date": "2026-12-15"
                 },
                 {
                     "due_no": 6,
@@ -10321,13 +10314,13 @@
         {
             "reference_no": "LN-0139",
             "member": "B0038",
-            "date_released": "2026-10-09",
-            "principal": 8000.0,
+            "date_released": "2026-09-30",
+            "principal": 7999.98,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10355,9 +10348,9 @@
                     "principal": 1333.33,
                     "interest": 200.0,
                     "amount": 1533.33,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000593",
+                    "pay_date": "2026-11-15"
                 },
                 {
                     "due_no": 4,
@@ -10365,9 +10358,9 @@
                     "principal": 1333.33,
                     "interest": 200.0,
                     "amount": 1533.33,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000601",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 5,
@@ -10394,13 +10387,13 @@
         {
             "reference_no": "LN-0140",
             "member": "B0003",
-            "date_released": "2026-10-20",
+            "date_released": "2026-10-16",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10427,13 +10420,13 @@
         {
             "reference_no": "LN-0141",
             "member": "B0054",
-            "date_released": "2026-10-20",
+            "date_released": "2026-10-16",
             "principal": 2000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10460,13 +10453,13 @@
         {
             "reference_no": "LN-0142",
             "member": "B0046",
-            "date_released": "2026-10-20",
+            "date_released": "2026-10-16",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10484,22 +10477,22 @@
                     "principal": 1500.0,
                     "interest": 75.0,
                     "amount": 1575.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000605",
+                    "pay_date": "2026-11-15"
                 }
             ]
         },
         {
             "reference_no": "LN-0143",
             "member": "B0041",
-            "date_released": "2026-11-01",
+            "date_released": "2026-10-31",
             "principal": 3000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10530,9 +10523,9 @@
             "principal": 6000.0,
             "interest_rate": 0.0125,
             "due_frequency": "weekly",
-            "purpose": "others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10659,13 +10652,13 @@
         {
             "reference_no": "LN-0145",
             "member": "B0020",
-            "date_released": "2026-11-16",
+            "date_released": "2026-11-15",
             "principal": 50000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10673,9 +10666,9 @@
                     "principal": 2500.0,
                     "interest": 1250.0,
                     "amount": 3750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000572",
+                    "pay_date": "2026-11-30"
                 },
                 {
                     "due_no": 2,
@@ -10683,9 +10676,9 @@
                     "principal": 2500.0,
                     "interest": 1250.0,
                     "amount": 3750.0,
-                    "paid": false,
-                    "ar": null,
-                    "pay_date": null
+                    "paid": true,
+                    "ar": "AR-000573",
+                    "pay_date": "2026-12-15"
                 },
                 {
                     "due_no": 3,
@@ -10873,12 +10866,12 @@
             "reference_no": "LN-0146",
             "member": "B0059",
             "date_released": "2026-11-17",
-            "principal": 3000.0,
+            "principal": 2999.97,
             "interest_rate": 0.0125,
             "due_frequency": "weekly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -10976,12 +10969,12 @@
             "reference_no": "LN-0147",
             "member": "B0032",
             "date_released": "2026-12-14",
-            "principal": 10000.0,
+            "principal": 10000.1,
             "interest_rate": 0.0125,
             "due_frequency": "weekly",
-            "purpose": "OTHERS",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
@@ -11208,13 +11201,13 @@
         {
             "reference_no": "LN-0148",
             "member": "B0040",
-            "date_released": "2026-12-17",
+            "date_released": "2026-12-16",
             "principal": 1000.0,
             "interest_rate": 0.025,
             "due_frequency": "semi_monthly",
-            "purpose": "others",
+            "purpose": null,
             "co_maker": null,
-            "collection_method": "Salary Deduction",
+            "collection_method": null,
             "dues": [
                 {
                     "due_no": 1,
