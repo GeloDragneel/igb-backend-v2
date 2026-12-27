@@ -177,8 +177,10 @@ class PayrollCalculator
         $worked = $att->filter(fn ($a) => $a->worked_minutes > 0);
         // days present: a day with time worked counts 1 (half day 0.5) · late / undertime are deducted by the minute below
         $daysWorked = round($worked->sum(fn ($a) => $a->status === 'half_day' ? 0.5 : 1), 2);
-        $late = (int) $att->sum('late_minutes');
-        $under = (int) $att->sum('undertime_minutes') + (int) $att->sum('overbreak_minutes');
+        // late / undertime / overbreak: only on a WORK DAY of his shift · rest day (and holiday) work is never late / undertime
+        $onShift = $att->filter(fn ($a) => ($a->day_type ?? 'regular') === 'regular');
+        $late = (int) $onShift->sum('late_minutes');
+        $under = (int) $onShift->sum('undertime_minutes') + (int) $onShift->sum('overbreak_minutes');
         $ndMinutes = (int) $att->sum('night_diff_minutes');
 
         // approved paid leave in the cut-off: date → days (0.5 for a half day)
@@ -261,11 +263,13 @@ class PayrollCalculator
             $key = $a->work_date->format('Y-m-d');
             $code = $filedWork[$key] ?? null;
             if (!$code || !in_array($a->day_type, ['regular', 'rest_day'], true)) continue;   // filed · work day or rest day (holiday pays its own)
+            // double pay = one more DAY (the day itself is already in Basic pay as a day present) · half day → half
             $mult = (float) ($rates[$code] ?? 2);
-            $amt = round($a->worked_minutes * $perMinute * ($mult - 1), 2);
+            $dayPart = $a->status === 'half_day' ? 0.5 : 1;
+            $amt = round($daily * $dayPart * ($mult - 1), 2);
             $holidayPay += $amt;
             $label = $code === 'BDAY' ? 'Birthday Work' : ('Fiesta Work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
-            $line('earning', $code, "{$label} {$a->work_date->format('M d')} (double pay)", $amt, round($a->worked_minutes / 60, 2), $hourly * ($mult - 1));
+            $line('earning', $code, "{$label} {$a->work_date->format('M d')} (double pay)", $amt, $dayPart, $daily * ($mult - 1));
         }
         $holidayPay = round($holidayPay, 2);
 
