@@ -3432,16 +3432,17 @@ private ?string $poLogoTmp = null;
     /** name · address · phone of the business account (same as the PO header) */
     private function loanCompany(Request $request): array
     {
-        $caid = $this->caidFor($request);
-        $a = $caid ? \Illuminate\Support\Facades\DB::table('m_client_account')->where('id', $caid)->first() : null;
-        $address = $a ? collect([
-            $a->street ?? null,
-            $this->poPlace('m_barangay', $a->brgy_id ?? null, ['barangay', 'name', 'description']),
-            $this->poPlace('m_city_mun', $a->city_id ?? null, ['city_mun', 'citymun', 'name', 'description']),
-            $this->poPlace('m_province', $a->province_id ?? null, ['province', 'name', 'description']),
-        ])->map(fn ($x) => trim((string) $x))->filter()->implode(', ') : '';
-        $phone = $a ? collect([$a->phone_num ?? null, $a->tell_num ?? null])->map(fn ($x) => trim((string) $x))->filter()->implode(' / ') : '';
-        return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address, 'phone' => $phone];
+        // $caid = $this->caidFor($request);
+        // $a = $caid ? \Illuminate\Support\Facades\DB::table('m_client_account')->where('id', $caid)->first() : null;
+        // $address = $a ? collect([
+        //     $a->street ?? null,
+        //     $this->poPlace('m_barangay', $a->brgy_id ?? null, ['barangay', 'name', 'description']),
+        //     $this->poPlace('m_city_mun', $a->city_id ?? null, ['city_mun', 'citymun', 'name', 'description']),
+        //     $this->poPlace('m_province', $a->province_id ?? null, ['province', 'name', 'description']),
+        // ])->map(fn ($x) => trim((string) $x))->filter()->implode(', ') : '';
+        // $phone = $a ? collect([$a->phone_num ?? null, $a->tell_num ?? null])->map(fn ($x) => trim((string) $x))->filter()->implode(' / ') : '';
+        // return ['name' => (string) ($a->trade_name ?? ''), 'address' => $address, 'phone' => $phone];
+        return ['name' => 'IGB AND CEB lending', 'address' => 'Purok-2, Catuan Lunao 9014 Gingoog City, Philippines', 'phone' => '0953 507 8239'];
     }
 
     /** the loan document — columns A..F, A4 portrait */
