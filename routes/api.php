@@ -55,6 +55,7 @@ use App\Http\Controllers\Api\ThirdPartyController;
 use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\VatManagementController;
 use App\Http\Controllers\Api\BroadcastController;
+use App\Http\Controllers\Api\LendingDeductionController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -928,6 +929,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // OUTSIDE the auth group (Brevo calls it; the token in the URL protects it)
     Route::post('/broadcast/webhook/{token}', [BroadcastController::class, 'webhook']);
+
+    Route::get('/lending/deductions', [LendingDeductionController::class, 'index']);
+    Route::get('/lending/deductions/loans/{investmentId}', [LendingDeductionController::class, 'loans'])->whereNumber('investmentId');
+    Route::post('/lending/deductions/apply', [LendingDeductionController::class, 'apply']);
+    Route::post('/lending/deductions', [LendingDeductionController::class, 'store']);
+    Route::delete('/lending/deductions/{id}', [LendingDeductionController::class, 'destroy'])->whereNumber('id');
+    Route::put('/lending/deductions/{id}', [LendingDeductionController::class, 'update'])->whereNumber('id');
 
     require __DIR__ . '/api_messenger.php';
 });
