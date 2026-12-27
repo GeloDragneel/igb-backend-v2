@@ -1434,8 +1434,9 @@ class HRManagmentController extends Controller
         $base = fn () => DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id');
 
         // cash received = every payment recorded (manual + payroll, partial ones too), not only the dues fully paid
-        $received = (float) DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
-            ->whereIn('L.status', $live)->sum('P.amount');
+        $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal')->first();
+        $received = (float) $pay->amount;
 
         $r = fn ($v) => round((float) $v, 2);
         return response()->json([
@@ -1446,8 +1447,10 @@ class HRManagmentController extends Controller
             'cash_balance'        => $r($invested + $received - $lent - $withdrawn),
             'withdrawal'          => $r($withdrawn),
             'total_lent'          => $r($lent),
-            'total_collected'     => $r($paid->amount),
-            'collected_principal' => $r($paid->principal),
+            // 'total_collected'     => $r($paid->amount),
+            // 'collected_principal' => $r($paid->principal),
+            'total_collected'     => $r($received),          // every payment received (t_lending_loan_payment), not amount_due
+            'collected_principal' => $r($pay->principal),
             'net_profit'          => $r($paid->interest),
             'total_receivable'    => $r($open->amount),
             'outstanding_principal' => $r($open->principal),
