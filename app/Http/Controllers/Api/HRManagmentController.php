@@ -2028,7 +2028,8 @@ class HRManagmentController extends Controller
         // ?page= → only that page is read from the database · totals = ALL the loans of the filter (not only the page)
         if ($request->filled('page')) {
             $t = (clone $query)->reorder()->toBase()
-                ->selectRaw('COALESCE(SUM(principal),0) AS principal, COALESCE(SUM(total_payable),0) AS total_payable, COALESCE(SUM(total_paid),0) AS total_paid, COALESCE(SUM(balance),0) AS balance')
+                ->selectRaw('COALESCE(SUM(principal),0) AS principal, COALESCE(SUM(total_payable),0) AS total_payable, COALESCE(SUM(total_paid),0) AS total_paid, COALESCE(SUM(balance),0) AS balance,
+                    COALESCE(SUM(total_interest),0) AS total_interest')
                 ->first();
             $totals = array_map(fn ($v) => round((float) $v, 2), (array) $t);
             return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
@@ -2197,6 +2198,37 @@ class HRManagmentController extends Controller
         return response()->json(['from' => $from, 'to' => $to, 'account' => $acc, 'account_name' => $name, 'normal' => $normal,
             'accounts' => collect(self::LENDING_ACCOUNTS)->map(fn ($v, $k) => ['code' => (string) $k, 'name' => $v[0], 'group' => $v[2]])->values(),
             'opening' => round($opening, 2), 'rows' => $rows, 'total_debit' => round($dr, 2), 'total_credit' => round($cr, 2), 'closing' => $bal]);
+    }
+
+    /* GET /lending/collections?from=&to=&q=&page=&per_page=&sort=&dir=&all=1
+       COLLECTION tab = the ACKNOWLEDGEMENT REPORT: every loan payment · NO · DATE · AR NO · LOAN NO. · NAME · PAYMENT # · PRINCIPAL · INTEREST · AMOUNT
+       a payment saved without its split → interest first (up to the due's interest), the rest principal · totals = ALL the rows of the filter */
+    public function lendingCollections(Request $request)
+    {
+        $from = $request->query('from');
+        $to = $request->query('to');
+        $q = trim((string) $request->query('q', ''));
+        $split = "(P.principal_paid = 0 AND P.interest_paid = 0 AND P.amount > 0)";
+        $int = "CASE WHEN {$split} THEN LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.interest_paid END";
+        $prin = "CASE WHEN {$split} THEN P.amount - LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.principal_paid END";
+        $base = fn () => DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
+            ->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')
+            ->when($from, fn ($w) => $w->whereDate('P.payment_date', '>=', $from))
+            ->when($to, fn ($w) => $w->whereDate('P.payment_date', '<=', $to))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('L.reference_no', 'like', "%{$q}%")->orWhere('M.name', 'like', "%{$q}%")
+                ->orWhere('M.code', 'like', "%{$q}%")->orWhere('P.or_number', 'like', "%{$q}%")));
+        $query = $base()->selectRaw("P.id, P.loan_id, P.payment_date AS date, P.or_number AS ar_no, L.reference_no AS loan_no, M.name, S.due_no AS payment_no,
+                ROUND({$prin}, 2) AS principal, ROUND({$int}, 2) AS interest, ROUND(P.amount, 2) AS amount, P.source");
+        $sorts = ['date' => 'P.payment_date', 'ar_no' => 'P.or_number', 'loan_no' => 'L.reference_no', 'name' => 'M.name', 'payment_no' => 'S.due_no',
+            'principal' => 'principal', 'interest' => 'interest', 'amount' => 'P.amount'];
+        $sort = (string) $request->query('sort', '');
+        $dir = strtolower((string) $request->query('dir')) === 'desc' ? 'desc' : 'asc';
+        isset($sorts[$sort]) ? $query->orderBy($sorts[$sort], $dir) : $query->orderBy('P.payment_date');
+        $query->orderBy('P.id');
+        $t = $base()->selectRaw("COUNT(*) AS payments, COALESCE(SUM({$prin}),0) AS principal, COALESCE(SUM({$int}),0) AS interest, COALESCE(SUM(P.amount),0) AS amount")->first();
+        $totals = ['payments' => (int) $t->payments, 'principal' => round((float) $t->principal, 2), 'interest' => round((float) $t->interest, 2), 'amount' => round((float) $t->amount, 2)];
+        if ($request->boolean('all')) return response()->json(['rows' => $query->get(), 'totals' => $totals]);
+        return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
     }
 
     /** one page of a query: { rows, total, page, per_page } · per_page 10–100 */

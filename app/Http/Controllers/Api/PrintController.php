@@ -4174,6 +4174,7 @@ private ?string $poLogoTmp = null;
                 $r++;
             }
             if (!$rows) { $sh->setCellValue("A{$r}", 'None'); $r++; }
+            if ($rows) $sh->setAutoFilter("A{$head}:{$lastC}" . ($r - 1));               // filter buttons on the headers, like the Excel
             // total row
             $sh->setCellValue("A{$r}", 'TOTAL · ' . count($rows) . ' row(s)');
             foreach ($cols as $i => $c) {
@@ -4209,7 +4210,7 @@ private ?string $poLogoTmp = null;
        GET /api/print/lending-borrower/{memberId}?format=pdf|xlsx   → his loans (summed) + one loan document per loan */
     public function lendingLoansPrint(Request $request)
     {
-        $d = $request->validate(['view' => ['nullable', 'in:loan,borrower'], 'format' => ['nullable', 'in:pdf,xlsx'],
+        $d = $request->validate(['view' => ['nullable', 'in:loan,borrower,collection'], 'format' => ['nullable', 'in:pdf,xlsx'],
             'status' => ['nullable', 'string', 'max:20'], 'q' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', 'string', 'max:30'], 'dir' => ['nullable', 'in:asc,desc']]);
         $view = $d['view'] ?? 'loan';
         try {
@@ -4234,7 +4235,12 @@ private ?string $poLogoTmp = null;
                     ->when($q !== '', fn ($z) => $z->where(fn ($y) => $y->where('L.reference_no', 'like', "%{$q}%")->orWhere('L.purpose', 'like', "%{$q}%")
                         ->orWhere('L.co_maker', 'like', "%{$q}%")->orWhere('L.collection_method', 'like', "%{$q}%")
                         ->orWhere('M.name', 'like', "%{$q}%")->orWhere('M.code', 'like', "%{$q}%"))), $d['sort'] ?? '', $d['dir'] ?? 'desc');
-                $x = ['title' => "Loans · {$sub}", 'as_of' => \App\Services\LendingCalculator::today(), 'formula' => [], 'rows' => $rows, 'columns' => $this->lendingLoanCols()];
+                // Loans tab "Per loan" → the UTANG sheet layout (No · Form # · Date requested · … · Per collection · One (1)% PR · Remarks)
+                $view = 'collection';
+                if ($view === 'collection') foreach ($rows as $i => &$row) { $row['no'] = $i + 1; $row['monthly_rate'] = number_format($row['monthly_rate'], 3); }
+                unset($row);
+                $x = ['title' => "Loans · {$sub}", 'as_of' => \App\Services\LendingCalculator::today(), 'formula' => [], 'rows' => $rows,
+                    'columns' => $view === 'collection' ? $this->lendingCollectionCols() : $this->lendingLoanCols()];
                 $base = 'LOANS';
             }
             return $this->lendingSend($this->lendingDashSheet($x, $x['rows'], null), $base . '-' . $x['as_of'], $d['format'] ?? 'pdf');
@@ -4297,8 +4303,51 @@ private ?string $poLogoTmp = null;
                 'principal' => (float) $l->principal, 'total_payable' => (float) $l->total_payable, 'amount_per_due' => (float) $l->amount_per_due,
                 'total_paid' => (float) $l->total_paid, 'balance' => (float) $l->balance,
                 'pay_by' => $l->deduction_mode === 'payroll' ? 'Payroll' : 'Manual', 'status' => ucfirst((string) $l->status),
+                // Collection (like the UTANG sheet)
+                'no' => 0, 'date_requested' => $this->collectionRequested($l),
+                'monthly_rate' => round((float) $l->interest_rate * $this->collectionPerMonth($l), 4),
+                'period' => $this->collectionPeriod($l), 'total_interest' => (float) $l->total_interest,
+                'first_due_date' => $l->first_due_date, 'maturity_date' => $l->maturity_date,
+                'per_collection' => (float) $l->amount_per_due, 'one_pct' => round((float) $l->principal * 0.01, 2),
+                'remarks' => trim((string) ($l->approver_remarks ?: $l->purpose ?: '')),
             ];
         })->all();
+    }
+
+    /** dues a month: every 15th / end 2 · weekly 4 · monthly 1 */
+    private function collectionPerMonth($l): int
+    {
+        return ['semi_monthly' => 2, 'weekly' => 4][$l->due_frequency] ?? 1;
+    }
+
+    /** repayment period: months (weekly → weeks) */
+    private function collectionPeriod($l): string
+    {
+        $n = (int) ($l->dues ?: $l->term_months);
+        if ($l->due_frequency === 'weekly') return "{$n} wk";
+        $m = $l->due_frequency === 'semi_monthly' ? $n / 2 : $n;
+        return rtrim(rtrim(number_format($m, 1), '0'), '.');
+    }
+
+    /** date requested = the day the loan was made (an Excel load has no request day → the release day) */
+    private function collectionRequested($l): ?string
+    {
+        $c = $l->created_at ? substr((string) $l->created_at, 0, 10) : null;
+        return $l->date_released && (!$c || $c > $l->date_released) ? $l->date_released : $c;
+    }
+
+    private function lendingCollectionCols(): array
+    {
+        return [
+            ['key' => 'no', 'label' => 'No', 'type' => 'int'], ['key' => 'reference_no', 'label' => 'Form #', 'type' => 'text'],
+            ['key' => 'date_requested', 'label' => 'Date requested', 'type' => 'date'], ['key' => 'name', 'label' => "Borrower's name", 'type' => 'text'],
+            ['key' => 'status', 'label' => 'Status', 'type' => 'text'], ['key' => 'date_released', 'label' => 'Date of release', 'type' => 'date'],
+            ['key' => 'principal', 'label' => 'Amount', 'type' => 'money'], ['key' => 'monthly_rate', 'label' => 'Interest (monthly)', 'type' => 'text'],
+            ['key' => 'period', 'label' => 'Repayment period', 'type' => 'text'], ['key' => 'total_interest', 'label' => 'Interest', 'type' => 'money'],
+            ['key' => 'total_payable', 'label' => 'Total amount', 'type' => 'money'], ['key' => 'first_due_date', 'label' => 'Start date', 'type' => 'date'],
+            ['key' => 'maturity_date', 'label' => 'End date', 'type' => 'date'], ['key' => 'per_collection', 'label' => 'Per collection', 'type' => 'money'],
+            ['key' => 'one_pct', 'label' => 'One (1)% PR', 'type' => 'money'], ['key' => 'remarks', 'label' => 'Remarks', 'type' => 'text'],
+        ];
     }
 
     private function lendingLoanCols(): array
@@ -4374,6 +4423,59 @@ private ?string $poLogoTmp = null;
         } catch (\Throwable $e) {
             report($e);
             return response()->json(['message' => 'Report print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /* ======================= Lending → Collection (Acknowledgement Report) =======================
+       GET /api/print/lending-collection?from=&to=&q=&sort=&dir=&format=pdf|xlsx
+       NO · DATE · AR NO · LOAN NO. · NAME · PAYMENT # · PRINCIPAL · INTEREST · AMOUNT (same rows as the Collection tab) */
+    public function lendingCollectionPrint(Request $request)
+    {
+        $format = $request->query('format') === 'xlsx' ? 'xlsx' : 'pdf';
+        try {
+            // straight from the loan PAYMENTS (t_lending_loan_payment): one row per payment, date order
+            //   a payment saved without its principal / interest split → interest first (up to the due's interest), the rest principal
+            $from = $request->query('from');
+            $to = $request->query('to');
+            $q = trim((string) $request->query('q', ''));
+            $pays = \Illuminate\Support\Facades\DB::table('t_lending_loan_payment as P')
+                ->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
+                ->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+                ->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')
+                ->when($from, fn ($w) => $w->whereDate('P.payment_date', '>=', $from))
+                ->when($to, fn ($w) => $w->whereDate('P.payment_date', '<=', $to))
+                ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('L.reference_no', 'like', "%{$q}%")->orWhere('M.name', 'like', "%{$q}%")
+                    ->orWhere('M.code', 'like', "%{$q}%")->orWhere('P.or_number', 'like', "%{$q}%")))
+                ->orderBy('P.payment_date')->orderBy('P.id')
+                ->get(['P.payment_date', 'P.or_number', 'P.amount', 'P.principal_paid', 'P.interest_paid', 'L.reference_no', 'M.name', 'S.due_no', 'S.interest_due']);
+            $rows = [];
+            foreach ($pays as $i => $p) {
+                $amt = round((float) $p->amount, 2);
+                $prin = round((float) $p->principal_paid, 2);
+                $int = round((float) $p->interest_paid, 2);
+                if ($prin == 0.0 && $int == 0.0 && $amt > 0) {
+                    $int = round(min($amt, (float) ($p->interest_due ?? 0)), 2);
+                    $prin = round($amt - $int, 2);
+                }
+                $rows[] = ['no' => (string) ($i + 1), 'date' => $p->payment_date, 'ar_no' => (string) ($p->or_number ?? ''), 'loan_no' => $p->reference_no,
+                    'name' => $p->name, 'payment_no' => $p->due_no !== null ? (string) $p->due_no : '', 'principal' => $prin, 'interest' => $int, 'amount' => $amt];
+            }
+            $fmt = fn ($v) => \Carbon\Carbon::parse($v)->format('M d, Y');
+            $period = ($request->query('from') ? $fmt($request->query('from')) : 'Start') . ' – ' . ($request->query('to') ? $fmt($request->query('to')) : 'today');
+            $x = ['title' => "Acknowledgement Report · {$period}" . ($request->query('q') ? ' · ' . $request->query('q') : ''),
+                'as_of' => \App\Services\LendingCalculator::today(), 'formula' => [], 'rows' => $rows, 'columns' => [
+                    ['key' => 'no', 'label' => 'No', 'type' => 'text'], ['key' => 'date', 'label' => 'Date', 'type' => 'date'], ['key' => 'ar_no', 'label' => 'AR No', 'type' => 'text'],
+                    ['key' => 'loan_no', 'label' => 'Loan No.', 'type' => 'text'], ['key' => 'name', 'label' => 'Name', 'type' => 'text'],
+                    ['key' => 'payment_no', 'label' => 'Payment #', 'type' => 'text'], ['key' => 'principal', 'label' => 'Principal', 'type' => 'money'],
+                    ['key' => 'interest', 'label' => 'Interest', 'type' => 'money'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money'],
+                ]];
+            $base = 'COLLECTION-' . ($request->query('from') ?: 'start') . '-' . ($request->query('to') ?: 'today');
+            return $this->lendingSend($this->lendingDashSheet($x, $rows, null), $base, $format);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Collection print failed: ' . $e->getMessage()], 422);
         }
     }
 }

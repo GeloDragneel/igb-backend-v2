@@ -692,6 +692,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/hr/salaries/{id}', [HR::class, 'updateSalary']);
     Route::put('/lending/payments/{id}', [HR::class, 'updateLoanPayment']);
     Route::get('/lending/dashboard/detail/{key}', [HR::class, 'lendingDashboardDetail']);
+    Route::get('/lending/collections', [HR::class, 'lendingCollections']);
 
     // ---------- My profile (the logged-in staff) → ProfileController ----------
     // add at the top of routes/api.php:  use App\Http\Controllers\Api\ProfileController;
