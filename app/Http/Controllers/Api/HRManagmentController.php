@@ -651,8 +651,19 @@ class HRManagmentController extends Controller
             'shift_id' => ['nullable', 'integer', 'exists:m_shift,id'],
             'time_in' => ['nullable', 'date'], 'break_in' => ['nullable', 'date'], 'break_out' => ['nullable', 'date'], 'time_out' => ['nullable', 'date'],
             'status' => ['nullable', 'in:present,absent,on_leave,half_day,holiday,rest_day'], 'remarks' => ['nullable', 'string', 'max:255'],
+            'id' => ['nullable', 'integer'],                                           // editing a saved day: its date can be changed
         ]);
-        $row = Attendance::firstOrNew(['employee_id' => $d['employee_id'], 'work_date' => $d['work_date']]);
+        if (!empty($d['id'])) {
+            // the saved day moves to the new work date (only when that employee has nothing on that date yet)
+            $row = Attendance::query()->where('employee_id', $d['employee_id'])->findOrFail($d['id']);
+            if ($row->payroll_run_id) abort(422, 'This day is already in an approved payroll.');
+            $taken = Attendance::query()->where('employee_id', $d['employee_id'])->whereDate('work_date', $d['work_date'])->where('id', '!=', $row->id)->exists();
+            if ($taken) abort(422, 'This employee already has attendance on ' . CarbonImmutable::parse($d['work_date'])->format('M d, Y') . '. Open that day instead.');
+            $row->work_date = $d['work_date'];
+        } else {
+            $row = Attendance::firstOrNew(['employee_id' => $d['employee_id'], 'work_date' => $d['work_date']]);
+        }
+        unset($d['id']);
         if ($row->payroll_run_id) abort(422, 'This day is already in an approved payroll.');
         $row->fill($d + ['source' => 'manual', 'updated_by' => $this->me($request)]);
         if (!$row->exists) $row->created_by = $this->me($request);
