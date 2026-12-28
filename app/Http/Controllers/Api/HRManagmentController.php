@@ -2053,6 +2053,138 @@ class HRManagmentController extends Controller
         return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
     }
 
+    /* ================= LENDING REPORTS: Income Statement · Journal · Ledger =================
+       built from the lending records themselves (no manual entries), cash basis:
+         loan released          Dr Loans Receivable          Cr Cash                       (principal of the dues, like Total Lent)
+         loan payment           Dr Cash                      Cr Loans Receivable (principal) · Interest Income · Penalty Income
+         deposit / top-up       Dr Cash                      Cr Investors' Capital
+         profit share credited  Dr Investors' Interest Share Cr Interest Payable to Investors
+         cash-out · interest    Dr Interest Payable          Cr Cash
+         cash-out · principal   Dr Investors' Capital        Cr Cash
+       GET /lending/reports/income-statement?from=&to=   GET /lending/reports/journal?from=&to=&q=   GET /lending/reports/ledger?account=&from=&to= */
+    const LENDING_ACCOUNTS = [
+        '1000' => ['Cash', 'D', 'Asset'], '1100' => ['Loans Receivable', 'D', 'Asset'],
+        '2100' => ['Interest Payable to Investors', 'C', 'Liability'], '3000' => ["Investors' Capital", 'C', 'Equity'],
+        '4000' => ['Interest Income', 'C', 'Income'], '4100' => ['Penalty Income', 'C', 'Income'],
+        '5000' => ["Investors' Interest Share", 'D', 'Expense'],
+    ];
+
+    /** every journal entry (date order) between two dates (null = from the start) → [{date, ref, name, type, description, lines: [[account, dr, cr]]}] */
+    private function lendingEntries(?string $from, string $to): array
+    {
+        $live = ['released', 'paid'];
+        $out = [];
+        $add = function ($date, $ref, $name, $type, $desc, array $lines, $sort) use (&$out) {
+            $lines = array_values(array_filter($lines, fn ($l) => round($l[1], 2) != 0 || round($l[2], 2) != 0));
+            if ($lines) $out[] = ['date' => substr((string) $date, 0, 10), 'ref' => $ref, 'name' => $name, 'type' => $type, 'description' => $desc, 'lines' => $lines, '_s' => $sort];
+        };
+        $between = fn ($q, $col) => $q->whereDate($col, '<=', $to)->when($from, fn ($w) => $w->whereDate($col, '>=', $from));
+
+        // loans released
+        $rel = DB::table('t_lending_loan as L')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+            ->leftJoin(DB::raw('(SELECT loan_id, SUM(principal_due) p FROM t_lending_loan_schedule GROUP BY loan_id) AS X'), 'X.loan_id', '=', 'L.id')
+            ->whereIn('L.status', $live)->whereNotNull('L.date_released');
+        foreach ($between($rel, 'L.date_released')->get(['L.id', 'L.reference_no', 'L.date_released', 'L.principal', 'X.p', 'M.name']) as $l) {
+            $amt = round((float) ($l->p ?? $l->principal), 2);
+            $add($l->date_released, $l->reference_no, $l->name, 'Loan released', "Loan {$l->reference_no} released to {$l->name}", [['1100', $amt, 0], ['1000', 0, $amt]], "1-{$l->id}");
+        }
+        // loan payments
+        $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+            ->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')->whereIn('L.status', $live);
+        foreach ($between($pay, 'P.payment_date')->get(['P.id', 'P.payment_date', 'P.amount', 'P.principal_paid', 'P.penalty_paid', 'P.or_number', 'P.source', 'L.reference_no', 'M.name', 'S.due_no']) as $p) {
+            $amt = round((float) $p->amount, 2);
+            $prin = round((float) $p->principal_paid, 2);
+            $pen = round((float) $p->penalty_paid, 2);
+            $int = round($amt - $prin - $pen, 2);                                  // the rest of the payment = interest (always balances)
+            $desc = "Payment {$p->reference_no}" . ($p->due_no ? " · due #{$p->due_no}" : '') . " · {$p->name}" . ($p->or_number ? " · OR {$p->or_number}" : '') . ($p->source === 'payroll' ? ' · payroll' : '');
+            $add($p->payment_date, $p->reference_no, $p->name, 'Loan payment', $desc, [['1000', $amt, 0], ['1100', 0, $prin], ['4000', 0, $int], ['4100', 0, $pen]], "2-{$p->id}");
+        }
+        // investments
+        $map = [
+            'deposit' => ['Deposit', fn ($a) => [['1000', $a, 0], ['3000', 0, $a]]], 'top_up' => ['Top-up', fn ($a) => [['1000', $a, 0], ['3000', 0, $a]]],
+            'interest' => ['Profit share credited', fn ($a) => [['5000', $a, 0], ['2100', 0, $a]]],
+            'cashout_interest' => ['Cash-out · interest', fn ($a) => [['2100', $a, 0], ['1000', 0, $a]]],
+            'cashout_principal' => ['Cash-out · principal', fn ($a) => [['3000', $a, 0], ['1000', 0, $a]]],
+        ];
+        $txn = DB::table('t_lending_investment_txn as T')->join('t_lending_investment as I', 'I.id', '=', 'T.investment_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'I.member_id')
+            ->whereIn('T.txn_type', array_keys($map));
+        foreach ($between($txn, 'T.txn_date')->get(['T.id', 'T.txn_type', 'T.txn_date', 'T.amount', 'I.reference_no', 'M.name']) as $t) {
+            [$label, $lines] = $map[$t->txn_type];
+            $amt = round((float) $t->amount, 2);
+            $add($t->txn_date, $t->reference_no, $t->name, $label, "{$label} · {$t->reference_no} · {$t->name}", $lines($amt), "3-{$t->id}");
+        }
+        usort($out, fn ($a, $b) => [$a['date'], $a['_s']] <=> [$b['date'], $b['_s']]);
+        return $out;
+    }
+
+    private function reportRange(Request $request): array
+    {
+        $today = LendingCalculator::today();
+        $from = $request->query('from') ?: substr($today, 0, 4) . '-01-01';
+        $to = $request->query('to') ?: $today;
+        abort_if($to < $from, 422, 'The "to" date is before the "from" date.');
+        return [$from, $to];
+    }
+
+    public function lendingIncomeStatement(Request $request)
+    {
+        [$from, $to] = $this->reportRange($request);
+        $sum = array_fill_keys(array_keys(self::LENDING_ACCOUNTS), 0.0);
+        foreach ($this->lendingEntries($from, $to) as $e) foreach ($e['lines'] as [$acc, $dr, $cr]) $sum[$acc] += $dr - $cr;
+        $line = fn ($acc) => ['account' => $acc, 'name' => self::LENDING_ACCOUNTS[$acc][0], 'amount' => round(self::LENDING_ACCOUNTS[$acc][1] === 'C' ? -$sum[$acc] : $sum[$acc], 2)];
+        $income = [$line('4000'), $line('4100')];
+        $expense = [$line('5000')];
+        $ti = round(array_sum(array_column($income, 'amount')), 2);
+        $te = round(array_sum(array_column($expense, 'amount')), 2);
+        return response()->json(['from' => $from, 'to' => $to, 'income' => $income, 'expenses' => $expense,
+            'total_income' => $ti, 'total_expenses' => $te, 'net_income' => round($ti - $te, 2)]);
+    }
+
+    public function lendingJournal(Request $request)
+    {
+        [$from, $to] = $this->reportRange($request);
+        $q = mb_strtolower(trim((string) $request->query('q', '')));
+        $rows = [];
+        $dr = $cr = 0.0;
+        foreach ($this->lendingEntries($from, $to) as $n => $e) {
+            if ($q !== '' && !str_contains(mb_strtolower("{$e['ref']} {$e['name']} {$e['type']} {$e['description']}"), $q)) continue;
+            foreach ($e['lines'] as $i => [$acc, $d, $c]) {
+                $rows[] = ['entry' => $n + 1, 'first' => $i === 0, 'date' => $e['date'], 'ref' => $e['ref'], 'type' => $e['type'],
+                    'description' => $i === 0 ? $e['description'] : '', 'account' => $acc, 'account_name' => self::LENDING_ACCOUNTS[$acc][0],
+                    'debit' => round($d, 2), 'credit' => round($c, 2)];
+                $dr += $d; $cr += $c;
+            }
+        }
+        return response()->json(['from' => $from, 'to' => $to, 'rows' => $rows, 'total_debit' => round($dr, 2), 'total_credit' => round($cr, 2)]);
+    }
+
+    public function lendingLedger(Request $request)
+    {
+        [$from, $to] = $this->reportRange($request);
+        $acc = (string) $request->query('account', '1000');
+        abort_unless(isset(self::LENDING_ACCOUNTS[$acc]), 422, 'Unknown account.');
+        [$name, $normal] = self::LENDING_ACCOUNTS[$acc];
+        $sign = $normal === 'D' ? 1 : -1;
+        $opening = 0.0;
+        $before = date('Y-m-d', strtotime("{$from} -1 day"));
+        foreach ($this->lendingEntries(null, $before) as $e) foreach ($e['lines'] as [$a, $d, $c]) if ($a === $acc) $opening += $sign * ($d - $c);
+        $bal = round($opening, 2);
+        $rows = [];
+        $dr = $cr = 0.0;
+        foreach ($this->lendingEntries($from, $to) as $e) {
+            foreach ($e['lines'] as [$a, $d, $c]) {
+                if ($a !== $acc) continue;
+                $bal = round($bal + $sign * ($d - $c), 2);
+                $dr += $d; $cr += $c;
+                $rows[] = ['date' => $e['date'], 'ref' => $e['ref'], 'type' => $e['type'], 'description' => $e['description'],
+                    'debit' => round($d, 2), 'credit' => round($c, 2), 'balance' => $bal];
+            }
+        }
+        return response()->json(['from' => $from, 'to' => $to, 'account' => $acc, 'account_name' => $name, 'normal' => $normal,
+            'accounts' => collect(self::LENDING_ACCOUNTS)->map(fn ($v, $k) => ['code' => (string) $k, 'name' => $v[0], 'group' => $v[2]])->values(),
+            'opening' => round($opening, 2), 'rows' => $rows, 'total_debit' => round($dr, 2), 'total_credit' => round($cr, 2), 'closing' => $bal]);
+    }
+
     /** one page of a query: { rows, total, page, per_page } · per_page 10–100 */
     private function pageOf(Request $request, $query, ?callable $map = null): array
     {

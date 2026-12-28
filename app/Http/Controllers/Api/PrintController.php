@@ -4106,7 +4106,8 @@ private ?string $poLogoTmp = null;
         $cols = $x['columns'] ?: [['key' => 'label', 'label' => 'Item', 'type' => 'text'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money']];
         $n = count($cols);
         $last = Coordinate::stringFromColumnIndex(max($n, 3));
-        $widths = ['reference_no' => 13, 'name' => 30, 'label' => 46, 'interest' => 20, 'term' => 22, 'refs' => 34, 'status' => 11, 'pay_by' => 10, 'code' => 10];
+        $widths = ['ref' => 13, 'type' => 20, 'description' => 52, 'account' => 9, 'account_name' => 28, 'debit' => 15, 'credit' => 15, 'balance' => 16,
+            'reference_no' => 13, 'name' => 30, 'label' => 46, 'interest' => 20, 'term' => 22, 'refs' => 34, 'status' => 11, 'pay_by' => 10, 'code' => 10];
         foreach ($cols as $i => $c) {
             $w = $widths[$c['key']] ?? (['money' => 17, 'int' => 10, 'date' => 14][$c['type']] ?? 14);
             $sh->getColumnDimension(Coordinate::stringFromColumnIndex($i + 1))->setWidth($w);
@@ -4140,7 +4141,7 @@ private ?string $poLogoTmp = null;
                 $r++;
             }
             $amtCol = 'C';
-            $sh->setCellValue("A{$r}", '=  ' . $x['title']);
+            $sh->setCellValue("A{$r}", '=  ' . ($x['title_total'] ?? $x['title']));
             $sh->mergeCells("A{$r}:B{$r}");
             $sh->setCellValueExplicit("{$amtCol}{$r}", round($result, 2), DataType::TYPE_NUMERIC);
             $sh->getStyle("A{$r}:{$amtCol}{$r}")->getFont()->setBold(true);
@@ -4165,7 +4166,7 @@ private ?string $poLogoTmp = null;
                 foreach ($cols as $i => $c) {
                     $ref = Coordinate::stringFromColumnIndex($i + 1) . $r;
                     $v = $row[$c['key']] ?? null;
-                    if ($c['type'] === 'money' || $c['type'] === 'int') $sh->setCellValueExplicit($ref, (float) $v, DataType::TYPE_NUMERIC);
+                    if ($c['type'] === 'money' || $c['type'] === 'int' || $c['type'] === 'bal') $sh->setCellValueExplicit($ref, (float) $v, DataType::TYPE_NUMERIC);
                     elseif ($c['type'] === 'date') $sh->setCellValue($ref, $dateText($v));
                     else $sh->setCellValueExplicit($ref, (string) ($v ?? ''), DataType::TYPE_STRING);
                 }
@@ -4185,10 +4186,10 @@ private ?string $poLogoTmp = null;
             $sh->getStyle("A{$r}:{$lastC}{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('1E40AF');
             foreach ($cols as $i => $c) {
                 $col = Coordinate::stringFromColumnIndex($i + 1);
-                if ($c['type'] === 'money') $sh->getStyle("{$col}{$first}:{$col}{$r}")->getNumberFormat()->setFormatCode($money);
+                if ($c['type'] === 'money' || $c['type'] === 'bal') $sh->getStyle("{$col}{$first}:{$col}{$r}")->getNumberFormat()->setFormatCode($c['type'] === 'bal' ? '#,##0.00;-#,##0.00;0.00' : $money);
                 if ($c['type'] === 'int') $sh->getStyle("{$col}{$first}:{$col}{$r}")->getNumberFormat()->setFormatCode('#,##0;-#,##0;""');
-                $sh->getStyle("{$col}{$head}:{$col}{$r}")->getAlignment()->setHorizontal(in_array($c['type'], ['money', 'int'], true) ? 'right' : ($c['type'] === 'date' ? 'center' : 'left'));
-                if (!in_array($c['type'], ['money', 'int', 'date'], true)) $sh->getStyle("{$col}{$first}:{$col}{$r}")->getAlignment()->setIndent(1);
+                $sh->getStyle("{$col}{$head}:{$col}{$r}")->getAlignment()->setHorizontal(in_array($c['type'], ['money', 'int', 'bal'], true) ? 'right' : ($c['type'] === 'date' ? 'center' : 'left'));
+                if (!in_array($c['type'], ['money', 'int', 'date', 'bal'], true)) $sh->getStyle("{$col}{$first}:{$col}{$r}")->getAlignment()->setIndent(1);
             }
             $sh->getStyle("A{$head}:{$lastC}{$r}")->getAlignment()->setVertical('center');
             $sh->getStyle("A{$head}:{$lastC}{$r}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
@@ -4322,5 +4323,57 @@ private ?string $poLogoTmp = null;
         }
         $pdf = $this->poToPdf($ss);
         return response()->download($pdf, "{$base}.pdf", ['Content-Type' => 'application/pdf'], 'inline')->deleteFileAfterSend(true);
+    }
+
+    /* ======================= Lending → Reports =======================
+       GET /api/print/lending-report/{report}?from=&to=&q=&account=&format=pdf|xlsx   report = income-statement | journal | ledger */
+    public function lendingReportPrint(Request $request, string $report)
+    {
+        abort_unless(in_array($report, ['income-statement', 'journal', 'ledger'], true), 404);
+        $format = $request->query('format') === 'xlsx' ? 'xlsx' : 'pdf';
+        try {
+            $hr = app(\App\Http\Controllers\Api\HRManagmentController::class);
+            $req = Request::create('/', 'GET', $request->only(['from', 'to', 'q', 'account']));
+            $fmt = fn ($d) => \Carbon\Carbon::parse($d)->format('M d, Y');
+            if ($report === 'income-statement') {
+                $d = $hr->lendingIncomeStatement($req)->getData(true);
+                // income (+) · expenses (−) · = net income
+                $formula = array_merge(
+                    array_map(fn ($l) => ['label' => "{$l['account']} · {$l['name']}", 'key' => null, 'amount' => $l['amount'], 'op' => '+'], $d['income']),
+                    array_map(fn ($l) => ['label' => "{$l['account']} · {$l['name']}", 'key' => null, 'amount' => $l['amount'], 'op' => '−'], $d['expenses']),
+                );
+                $x = ['title' => 'Income Statement · ' . $fmt($d['from']) . ' – ' . $fmt($d['to']), 'as_of' => $d['to'], 'columns' => [], 'rows' => [],
+                    'formula' => $formula, 'title_total' => 'Net income'];
+                $base = "INCOME-STATEMENT-{$d['from']}-{$d['to']}";
+            } elseif ($report === 'journal') {
+                $d = $hr->lendingJournal($req)->getData(true);
+                $rows = array_map(fn ($r) => $r['first'] ? $r : array_merge($r, ['date' => null, 'ref' => '', 'type' => '']), $d['rows']);
+                $x = ['title' => 'Journal · ' . $fmt($d['from']) . ' – ' . $fmt($d['to']), 'as_of' => $d['to'], 'formula' => [], 'rows' => $rows, 'columns' => [
+                    ['key' => 'date', 'label' => 'Date', 'type' => 'date'], ['key' => 'ref', 'label' => 'Ref #', 'type' => 'text'], ['key' => 'type', 'label' => 'Type', 'type' => 'text'],
+                    ['key' => 'description', 'label' => 'Description', 'type' => 'text'], ['key' => 'account', 'label' => 'Acct', 'type' => 'text'],
+                    ['key' => 'account_name', 'label' => 'Account', 'type' => 'text'], ['key' => 'debit', 'label' => 'Debit', 'type' => 'money'], ['key' => 'credit', 'label' => 'Credit', 'type' => 'money'],
+                ]];
+                $base = "JOURNAL-{$d['from']}-{$d['to']}";
+            } else {
+                $d = $hr->lendingLedger($req)->getData(true);
+                $rows = array_merge([['date' => $d['from'], 'ref' => '', 'type' => '', 'description' => 'Opening balance', 'debit' => 0, 'credit' => 0, 'balance' => $d['opening']]], $d['rows']);
+                $x = ['title' => "Ledger · {$d['account']} {$d['account_name']} · " . $fmt($d['from']) . ' – ' . $fmt($d['to']), 'as_of' => $d['to'],
+                    'formula' => [['label' => 'Opening balance', 'key' => null, 'amount' => $d['opening'], 'op' => '+'],
+                        ['label' => 'Debits', 'key' => null, 'amount' => $d['total_debit'], 'op' => $d['normal'] === 'D' ? '+' : '−'],
+                        ['label' => 'Credits', 'key' => null, 'amount' => $d['total_credit'], 'op' => $d['normal'] === 'D' ? '−' : '+']],
+                    'title_total' => 'Closing balance', 'rows' => $rows, 'columns' => [
+                        ['key' => 'date', 'label' => 'Date', 'type' => 'date'], ['key' => 'ref', 'label' => 'Ref #', 'type' => 'text'], ['key' => 'type', 'label' => 'Type', 'type' => 'text'],
+                        ['key' => 'description', 'label' => 'Description', 'type' => 'text'], ['key' => 'debit', 'label' => 'Debit', 'type' => 'money'],
+                        ['key' => 'credit', 'label' => 'Credit', 'type' => 'money'], ['key' => 'balance', 'label' => 'Balance', 'type' => 'bal'],
+                    ]];
+                $base = "LEDGER-{$d['account']}-{$d['from']}-{$d['to']}";
+            }
+            return $this->lendingSend($this->lendingDashSheet($x, $x['rows'], $request->query('q') ?: null), $base, $format);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Report print failed: ' . $e->getMessage()], 422);
+        }
     }
 }

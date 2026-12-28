@@ -614,7 +614,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/hr/banks/{bankId}', [HR::class, 'deleteBank']);
     Route::put('/hr/employees/{id}/leave-credits', [HR::class, 'saveLeaveCredit']);
     // Route::post('/hr/leave-credits/generate', [HR::class, 'generateLeaveCredits']);
-    
+    // Lending → Reports:
+    Route::get('/lending/reports/income-statement', [HR::class, 'lendingIncomeStatement']);
+    Route::get('/lending/reports/journal', [HR::class, 'lendingJournal']);
+    Route::get('/lending/reports/ledger', [HR::class, 'lendingLedger']);
+
     // ---------- Attendance ----------
     Route::get('/hr/attendance', [HR::class, 'attendance']);
     Route::post('/hr/attendance', [HR::class, 'saveAttendance']);
@@ -815,6 +819,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/print/lending-dashboard/{key}', [PrintController::class, 'lendingDashPrint']);
     Route::get('/print/lending-loans', [PrintController::class, 'lendingLoansPrint']);
     Route::get('/print/lending-borrower/{memberId}', [PrintController::class, 'lendingBorrowerPrint'])->whereNumber('memberId');
+    Route::get('/print/lending-report/{report}', [PrintController::class, 'lendingReportPrint'])->whereIn('report', ['income-statement', 'journal', 'ledger']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/read', [NotificationController::class, 'read']);
