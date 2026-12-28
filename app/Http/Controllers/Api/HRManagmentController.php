@@ -1553,6 +1553,124 @@ class HRManagmentController extends Controller
         ]);
     }
 
+    /* GET /lending/dashboard/detail/{key}   what makes up one amount of the Lending dashboard (same filters as lendingDashboard)
+       → { title, as_of, formula: [{label, key, amount, op}], columns: [{key, label, type}], rows: [...], total, total_key } */
+    const LENDING_LIVE = ['released', 'paid'];
+
+    public function lendingDashboardDetail(string $key)
+    {
+        $r = fn ($v) => round((float) $v, 2);
+        $f = $this->dashFigures();
+        $inv = fn () => DB::table('t_lending_investment as I')->leftJoin('m_lending_member as M', 'M.id', '=', 'I.member_id');
+        $loan = fn () => DB::table('t_lending_loan as L')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')->whereIn('L.status', self::LENDING_LIVE);
+        $sched = '(SELECT loan_id, COUNT(*) n, SUM(principal_due) principal, SUM(interest_due) interest, SUM(amount_due - amount_paid) open_amount,
+                    SUM(amount_due) amount, MIN(due_date) next_due FROM t_lending_loan_schedule WHERE status %s GROUP BY loan_id) AS X';
+        $invCols = [['reference_no', 'Ref #'], ['name', 'Investor'], ['date_invested', 'Date invested', 'date']];
+        $loanCols = [['reference_no', 'Loan #'], ['name', 'Borrower'], ['date_released', 'Released', 'date']];
+
+        switch ($key) {
+            case 'capital':
+                $title = 'Capital';
+                $formula = [['Total Investment', 'total_investment', $f['invested'], '+'], ['Net Profit (interest of the paid dues)', 'net_profit', $f['profit'], '+']];
+                [$cols, $rows, $sum] = [[...$invCols, ['total_invested', 'Invested', 'money'], ['status', 'Status']],
+                    $inv()->orderByDesc('I.total_invested')->get(['I.reference_no', 'M.name', 'I.date_invested', 'I.total_invested', 'I.status']), 'total_invested'];
+                break;
+            case 'total_investment':
+                $title = 'Total Investment';
+                $formula = [];
+                [$cols, $rows, $sum] = [[...$invCols, ['total_invested', 'Invested', 'money'], ['status', 'Status']],
+                    $inv()->orderByDesc('I.total_invested')->get(['I.reference_no', 'M.name', 'I.date_invested', 'I.total_invested', 'I.status']), 'total_invested'];
+                break;
+            case 'withdrawal':
+                $title = 'Withdrawal';
+                $formula = [];
+                [$cols, $rows, $sum] = [[...$invCols, ['total_invested', 'Invested', 'money'], ['total_cashed_out', 'Cashed out', 'money']],
+                    $inv()->where('I.total_cashed_out', '>', 0)->orderByDesc('I.total_cashed_out')->get(['I.reference_no', 'M.name', 'I.date_invested', 'I.total_invested', 'I.total_cashed_out']), 'total_cashed_out'];
+                break;
+            case 'cash_balance':
+                $title = 'Cash Balance';
+                $formula = [['Total Investment', 'total_investment', $f['invested'], '+'], ['Total Collected (every payment received)', 'total_collected', $f['received'], '+'],
+                            ['Total Lent', 'total_lent', $f['lent'], '−'], ['Withdrawal', 'withdrawal', $f['withdrawn'], '−']];
+                [$cols, $rows, $sum] = [[], collect(), null];
+                break;
+            case 'total_lent':
+                $title = 'Total Lent';
+                $formula = [];
+                $rows = $loan()->leftJoin(DB::raw(sprintf($sched, "IS NOT NULL")), 'X.loan_id', '=', 'L.id')
+                    ->selectRaw('L.reference_no, M.name, L.date_released, COALESCE(X.n, 0) AS dues, COALESCE(X.principal, L.principal) AS lent, L.status')
+                    ->orderByDesc('lent')->get();
+                $cols = [...$loanCols, ['dues', 'Dues', 'int'], ['lent', 'Lent (principal)', 'money'], ['status', 'Status']];
+                $sum = 'lent';
+                break;
+            case 'total_collected':
+            case 'collected_principal':
+                $title = $key === 'total_collected' ? 'Total Collected' : 'Collected Principal';
+                $formula = $key === 'total_collected' ? [] : [['Total Collected', 'total_collected', $f['received'], '+'], ['Interest collected', null, $f['received'] - $f['received_principal'], '−']];
+                $rows = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+                    ->whereIn('L.status', self::LENDING_LIVE)->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
+                    ->selectRaw('L.reference_no, M.name, L.date_released, COUNT(*) AS payments, MAX(P.payment_date) AS last_paid,
+                                 SUM(P.amount) AS amount, SUM(P.principal_paid) AS principal, SUM(P.amount) - SUM(P.principal_paid) AS interest')
+                    ->orderByDesc($key === 'total_collected' ? 'amount' : 'principal')->get();
+                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['last_paid', 'Last paid', 'date'], ['amount', 'Collected', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
+                $sum = $key === 'total_collected' ? 'amount' : 'principal';
+                break;
+            case 'net_profit':
+                $title = 'Net Profit';
+                $formula = [];
+                $rows = $loan()->join(DB::raw(sprintf($sched, "= 'paid'")), 'X.loan_id', '=', 'L.id')
+                    ->selectRaw('L.reference_no, M.name, L.date_released, X.n AS dues, X.amount, X.interest')->orderByDesc('X.interest')->get();
+                $cols = [...$loanCols, ['dues', 'Paid dues', 'int'], ['amount', 'Paid dues amount', 'money'], ['interest', 'Interest (profit)', 'money']];
+                $sum = 'interest';
+                break;
+            case 'total_receivable':
+            case 'outstanding_principal':
+            case 'future_interest':
+                $title = ['total_receivable' => 'Total Receivable', 'outstanding_principal' => 'Outstanding Principal', 'future_interest' => 'Future Interest'][$key];
+                $formula = $key === 'total_receivable' ? [['Outstanding Principal', 'outstanding_principal', $f['open_principal'], '+'], ['Future Interest', 'future_interest', $f['open_interest'], '+'],
+                    ['Partly paid on unpaid dues', null, $f['open_principal'] + $f['open_interest'] - $f['open_amount'], '−']] : [];
+                $rows = $loan()->join(DB::raw(sprintf($sched, "<> 'paid'")), 'X.loan_id', '=', 'L.id')
+                    ->selectRaw('L.reference_no, M.name, L.date_released, X.n AS dues, X.next_due, X.open_amount AS amount, X.principal, X.interest')
+                    ->orderByDesc($key === 'total_receivable' ? 'X.open_amount' : ($key === 'outstanding_principal' ? 'X.principal' : 'X.interest'))->get();
+                $cols = [...$loanCols, ['dues', 'Unpaid dues', 'int'], ['next_due', 'Next due', 'date'], ['amount', 'Receivable', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
+                $sum = ['total_receivable' => 'amount', 'outstanding_principal' => 'principal', 'future_interest' => 'interest'][$key];
+                break;
+            default:
+                abort(404, 'Unknown dashboard amount.');
+        }
+
+        $rows = collect($rows)->map(fn ($x) => (array) $x)->values();
+        return response()->json([
+            'title' => $title, 'as_of' => LendingCalculator::today(),
+            'formula' => array_map(fn ($x) => ['label' => $x[0], 'key' => $x[1], 'amount' => $r($x[2]), 'op' => $x[3]], $formula),
+            'columns' => array_map(fn ($c) => ['key' => $c[0], 'label' => $c[1], 'type' => $c[2] ?? 'text'], $cols),
+            'rows' => $rows,
+            'total' => $sum ? $r($rows->sum(fn ($x) => (float) ($x[$sum] ?? 0))) : null,
+            'total_key' => $sum,
+        ]);
+    }
+
+    /** the dashboard figures (same as lendingDashboard) */
+    private function dashFigures(): array
+    {
+        $live = self::LENDING_LIVE;
+        $invested = (float) DB::table('t_lending_investment')->sum('total_invested');
+        $withdrawn = (float) DB::table('t_lending_investment')->sum('total_cashed_out');
+        $lent = (float) DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')->whereIn('L.status', $live)->sum('S.principal_due')
+            + (float) DB::table('t_lending_loan')->whereIn('status', $live)
+                ->whereNotExists(fn ($q) => $q->from('t_lending_loan_schedule as S2')->whereColumn('S2.loan_id', 't_lending_loan.id'))->sum('principal');
+        $dues = DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')->whereIn('L.status', $live);
+        $paid = (clone $dues)->where('S.status', 'paid')->selectRaw('COALESCE(SUM(S.interest_due),0) AS interest')->first();
+        $open = (clone $dues)->where('S.status', '<>', 'paid')
+            ->selectRaw('COALESCE(SUM(S.amount_due - S.amount_paid),0) AS amount, COALESCE(SUM(S.principal_due),0) AS principal, COALESCE(SUM(S.interest_due),0) AS interest')->first();
+        $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal')->first();
+        return [
+            'invested' => $invested, 'withdrawn' => $withdrawn, 'lent' => $lent, 'profit' => (float) $paid->interest,
+            'received' => (float) $pay->amount, 'received_principal' => (float) $pay->principal,
+            'open_amount' => (float) $open->amount, 'open_principal' => (float) $open->principal, 'open_interest' => (float) $open->interest,
+        ];
+    }
+
     /* POST /lending/settings   PUT /lending/settings/{id} */
     public function saveLendingSetting(Request $request, ?int $id = null)
     {
@@ -1902,6 +2020,37 @@ class HRManagmentController extends Controller
             return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
         }
         return response()->json($query->limit(1000)->get());
+    }
+
+    /* GET /lending/borrowers?status=&q=&page=&per_page=&sort=&dir=
+       one row per BORROWER (all his loans summed): loans · principal · payable · paid · balance · open loans
+       totals = ALL the borrowers of the filter (not only the page) · his loans: GET /lending/loans?member_id= */
+    public function lendingBorrowers(Request $request)
+    {
+        $status = (string) $request->query('status', '');
+        $q = trim((string) $request->query('q', ''));
+        $loans = fn () => DB::table('t_lending_loan as L')->join('m_lending_member as M', 'M.id', '=', 'L.member_id')
+            ->when($status !== '', fn ($w) => $w->where('L.status', $status))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('M.name', 'like', "%{$q}%")->orWhere('M.code', 'like', "%{$q}%")
+                ->orWhere('L.reference_no', 'like', "%{$q}%")));
+        $query = $loans()->groupBy('M.id', 'M.name', 'M.code', 'M.member_type')
+            ->select(['M.id', 'M.name', 'M.code', 'M.member_type'])
+            ->selectRaw("COUNT(*) AS loans, SUM(L.status = 'released') AS open_loans, MAX(L.date_released) AS last_released,
+                ROUND(SUM(L.principal), 2) AS principal, ROUND(SUM(L.total_payable), 2) AS total_payable,
+                ROUND(SUM(L.total_paid), 2) AS total_paid, ROUND(SUM(L.balance), 2) AS balance,
+                GROUP_CONCAT(L.reference_no ORDER BY L.id DESC SEPARATOR ', ') AS refs");
+        $sorts = ['name' => 'M.name', 'loans' => 'loans', 'open_loans' => 'open_loans', 'last_released' => 'last_released', 'principal' => 'principal',
+            'total_payable' => 'total_payable', 'total_paid' => 'total_paid', 'balance' => 'balance'];
+        $dir = strtolower((string) $request->query('dir')) === 'asc' ? 'asc' : 'desc';
+        $sort = (string) $request->query('sort', '');
+        isset($sorts[$sort]) ? $query->orderBy($sorts[$sort], $dir) : $query->orderByDesc('balance');
+        $query->orderBy('M.name');
+
+        $t = $loans()->selectRaw('COUNT(*) AS loans, COALESCE(SUM(L.principal),0) AS principal, COALESCE(SUM(L.total_payable),0) AS total_payable,
+            COALESCE(SUM(L.total_paid),0) AS total_paid, COALESCE(SUM(L.balance),0) AS balance')->first();
+        $totals = array_map(fn ($v) => round((float) $v, 2), (array) $t);
+        if ($request->boolean('all')) return response()->json(['rows' => $query->get(), 'totals' => $totals]);   // print: every borrower
+        return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
     }
 
     /** one page of a query: { rows, total, page, per_page } · per_page 10–100 */

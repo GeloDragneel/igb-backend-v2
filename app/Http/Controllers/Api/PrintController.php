@@ -3418,6 +3418,13 @@ private ?string $poLogoTmp = null;
     {
         try {
             $loan = \App\Models\LendingLoan::with('member', 'schedules')->findOrFail($id)->toArray();
+            // ?format=xlsx → the same loan document as Excel
+            if ($request->query('format') === 'xlsx') {
+                $xlsx = $this->tempFile('xlsx');
+                (new Xlsx($this->loanSheet($loan, $this->loanCompany($request))))->save($xlsx);
+                return response()->download($xlsx, 'LOAN-' . ($loan['reference_no'] ?: $id) . '.xlsx',
+                    ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
+            }
             $pdf = $this->poToPdf($this->loanSheet($loan, $this->loanCompany($request)));
             return response()->download($pdf, 'LOAN-' . ($loan['reference_no'] ?: $id) . '.pdf', ['Content-Type' => 'application/pdf'], 'inline')
                 ->deleteFileAfterSend(true);
@@ -4055,5 +4062,265 @@ private ?string $poLogoTmp = null;
         $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
         $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(0);
         $sh->getPageMargins()->setTop(0.4)->setBottom(0.4)->setLeft(0.4)->setRight(0.4);
+    }
+
+    /* ======================= Lending → Dashboard → popup of one amount =======================
+       GET /api/print/lending-dashboard/{key}?format=pdf|xlsx&q=   → LENDING-{Title}-{date}.pdf (inline) or .xlsx
+       same rows as the popup (HRManagmentController::lendingDashboardDetail) · q = the popup's search */
+    public function lendingDashPrint(Request $request, string $key)
+    {
+        $d = $request->validate(['format' => ['nullable', 'in:pdf,xlsx'], 'q' => ['nullable', 'string', 'max:100']]);
+        $format = $d['format'] ?? 'pdf';
+        try {
+            $x = app(\App\Http\Controllers\Api\HRManagmentController::class)->lendingDashboardDetail($key)->getData(true);
+            $q = mb_strtolower(trim((string) ($d['q'] ?? '')));
+            $rows = array_values(array_filter($x['rows'], fn ($r) => $q === '' || str_contains(mb_strtolower(($r['reference_no'] ?? '') . ' ' . ($r['name'] ?? '')), $q)));
+            $ss = $this->lendingDashSheet($x, $rows, $q !== '' ? $d['q'] : null);
+            $base = 'LENDING-' . preg_replace('/[^A-Za-z0-9]+/', '_', $x['title']) . '-' . $x['as_of'];
+            if ($format === 'xlsx') {
+                $xlsx = $this->tempFile('xlsx');
+                (new Xlsx($ss))->save($xlsx);
+                return response()->download($xlsx, "{$base}.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+                    ->deleteFileAfterSend(true);
+            }
+            $pdf = $this->poToPdf($ss);
+            return response()->download($pdf, "{$base}.pdf", ['Content-Type' => 'application/pdf'], 'inline')->deleteFileAfterSend(true);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Lending print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /** header picture · title · formula · table (blue header, stripes, grid) · total row */
+    private function lendingDashSheet(array $x, array $rows, ?string $search): Spreadsheet
+    {
+        $ss = new Spreadsheet();
+        $ss->getProperties()->setCustomProperty('pdfAsIs', true);
+        $sh = $ss->getActiveSheet();
+        $sh->setTitle(mb_substr(preg_replace('/[^A-Za-z0-9 ]/', '', $x['title']), 0, 31) ?: 'Lending');
+        $sh->setShowGridlines(false);
+        $ss->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
+
+        $cols = $x['columns'] ?: [['key' => 'label', 'label' => 'Item', 'type' => 'text'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money']];
+        $n = count($cols);
+        $last = Coordinate::stringFromColumnIndex(max($n, 3));
+        $widths = ['reference_no' => 13, 'name' => 30, 'label' => 46, 'interest' => 20, 'term' => 22, 'refs' => 34, 'status' => 11, 'pay_by' => 10, 'code' => 10];
+        foreach ($cols as $i => $c) {
+            $w = $widths[$c['key']] ?? (['money' => 17, 'int' => 10, 'date' => 14][$c['type']] ?? 14);
+            $sh->getColumnDimension(Coordinate::stringFromColumnIndex($i + 1))->setWidth($w);
+        }
+        if (!$x['columns']) { $sh->getColumnDimension('A')->setWidth(44); $sh->getColumnDimension('B')->setWidth(6); $sh->getColumnDimension('C')->setWidth(18); }
+        $money = '#,##0.00;-#,##0.00;""';
+        $dateText = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('M d, Y') : '';
+
+        // company header picture on top (resources/report-templates/payslip-header.png), when the file is there
+        $wide = $n > 5;
+        $r = $this->payrollHeader($sh, $wide ? 1040 : 720) ? 7 : 1;
+        $sh->setCellValue("A{$r}", 'LENDING · ' . mb_strtoupper($x['title']));
+        $sh->mergeCells("A{$r}:{$last}{$r}");
+        $sh->getStyle("A{$r}")->getFont()->setBold(true)->setSize(14)->getColor()->setRGB('1E3A8A');
+        $r++;
+        $sh->setCellValue("A{$r}", 'As of ' . $dateText($x['as_of']) . ($search ? " · search: {$search}" : '') . ' · printed ' . now('Asia/Manila')->format('M d, Y h:i A'));
+        $sh->mergeCells("A{$r}:{$last}{$r}");
+        $sh->getStyle("A{$r}")->getFont()->setSize(9)->getColor()->setRGB('64748B');
+        $r += 2;
+
+        // how it is computed
+        if (!empty($x['formula'])) {
+            $f0 = $r;
+            $result = 0.0;
+            foreach ($x['formula'] as $i => $f) {
+                $sign = $f['op'] === '−' ? -1 : 1;
+                $result += $sign * (float) $f['amount'];
+                $sh->setCellValue("A{$r}", ($i === 0 && $f['op'] === '+' ? '' : $f['op'] . '  ') . $f['label']);
+                $sh->mergeCells("A{$r}:B{$r}");
+                $sh->setCellValueExplicit("C{$r}", (float) $f['amount'], DataType::TYPE_NUMERIC);
+                $r++;
+            }
+            $amtCol = 'C';
+            $sh->setCellValue("A{$r}", '=  ' . $x['title']);
+            $sh->mergeCells("A{$r}:B{$r}");
+            $sh->setCellValueExplicit("{$amtCol}{$r}", round($result, 2), DataType::TYPE_NUMERIC);
+            $sh->getStyle("A{$r}:{$amtCol}{$r}")->getFont()->setBold(true);
+            $sh->getStyle("A{$r}:{$amtCol}{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('94A3B8');
+            $sh->getStyle("{$amtCol}{$f0}:{$amtCol}{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
+            $sh->getStyle("{$amtCol}{$f0}:{$amtCol}{$r}")->getAlignment()->setHorizontal('right');
+            $sh->getStyle("A{$f0}:{$amtCol}{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F8FAFC');
+            $r += 2;
+        }
+
+        // the rows
+        if ($x['columns']) {
+            $head = $r;
+            foreach ($cols as $i => $c) $sh->setCellValue(Coordinate::stringFromColumnIndex($i + 1) . $r, mb_strtoupper($c['label']));
+            $lastC = Coordinate::stringFromColumnIndex($n);
+            $sh->getStyle("A{$r}:{$lastC}{$r}")->getFont()->setBold(true)->setSize(9)->getColor()->setRGB('FFFFFF');
+            $sh->getStyle("A{$r}:{$lastC}{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('1E40AF');
+            $sh->getRowDimension($r)->setRowHeight(20);
+            $r++;
+            $first = $r;
+            foreach ($rows as $k => $row) {
+                foreach ($cols as $i => $c) {
+                    $ref = Coordinate::stringFromColumnIndex($i + 1) . $r;
+                    $v = $row[$c['key']] ?? null;
+                    if ($c['type'] === 'money' || $c['type'] === 'int') $sh->setCellValueExplicit($ref, (float) $v, DataType::TYPE_NUMERIC);
+                    elseif ($c['type'] === 'date') $sh->setCellValue($ref, $dateText($v));
+                    else $sh->setCellValueExplicit($ref, (string) ($v ?? ''), DataType::TYPE_STRING);
+                }
+                if ($k % 2 === 1) $sh->getStyle("A{$r}:{$lastC}{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F1F5F9');
+                $r++;
+            }
+            if (!$rows) { $sh->setCellValue("A{$r}", 'None'); $r++; }
+            // total row
+            $sh->setCellValue("A{$r}", 'TOTAL · ' . count($rows) . ' row(s)');
+            foreach ($cols as $i => $c) {
+                if ($c['type'] !== 'money' && $c['type'] !== 'int') continue;
+                $col = Coordinate::stringFromColumnIndex($i + 1);
+                $sh->setCellValueExplicit("{$col}{$r}", round(array_sum(array_map(fn ($x) => (float) ($x[$c['key']] ?? 0), $rows)), 2), DataType::TYPE_NUMERIC);
+            }
+            $sh->getStyle("A{$r}:{$lastC}{$r}")->getFont()->setBold(true);
+            $sh->getStyle("A{$r}:{$lastC}{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E0E7FF');
+            $sh->getStyle("A{$r}:{$lastC}{$r}")->getBorders()->getTop()->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('1E40AF');
+            foreach ($cols as $i => $c) {
+                $col = Coordinate::stringFromColumnIndex($i + 1);
+                if ($c['type'] === 'money') $sh->getStyle("{$col}{$first}:{$col}{$r}")->getNumberFormat()->setFormatCode($money);
+                if ($c['type'] === 'int') $sh->getStyle("{$col}{$first}:{$col}{$r}")->getNumberFormat()->setFormatCode('#,##0;-#,##0;""');
+                $sh->getStyle("{$col}{$head}:{$col}{$r}")->getAlignment()->setHorizontal(in_array($c['type'], ['money', 'int'], true) ? 'right' : ($c['type'] === 'date' ? 'center' : 'left'));
+                if (!in_array($c['type'], ['money', 'int', 'date'], true)) $sh->getStyle("{$col}{$first}:{$col}{$r}")->getAlignment()->setIndent(1);
+            }
+            $sh->getStyle("A{$head}:{$lastC}{$r}")->getAlignment()->setVertical('center');
+            $sh->getStyle("A{$head}:{$lastC}{$r}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+            $sh->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($head, $head);
+            $sh->freezePane('A' . ($head + 1));
+        }
+
+        $sh->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setOrientation($wide ? PageSetup::ORIENTATION_LANDSCAPE : PageSetup::ORIENTATION_PORTRAIT)
+            ->setFitToPage(true)->setFitToWidth(1)->setFitToHeight(0);
+        $sh->getPageMargins()->setTop(0.4)->setBottom(0.4)->setLeft(0.4)->setRight(0.4);
+        return $ss;
+    }
+
+    /* ======================= Lending → Loans list (Per loan / Per borrower) =======================
+       GET /api/print/lending-loans?view=loan|borrower&status=&q=&sort=&dir=&format=pdf|xlsx   → the whole list (every page) of the filter
+       GET /api/print/lending-borrower/{memberId}?format=pdf|xlsx   → his loans (summed) + one loan document per loan */
+    public function lendingLoansPrint(Request $request)
+    {
+        $d = $request->validate(['view' => ['nullable', 'in:loan,borrower'], 'format' => ['nullable', 'in:pdf,xlsx'],
+            'status' => ['nullable', 'string', 'max:20'], 'q' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', 'string', 'max:30'], 'dir' => ['nullable', 'in:asc,desc']]);
+        $view = $d['view'] ?? 'loan';
+        try {
+            $status = (string) ($d['status'] ?? '');
+            $q = trim((string) ($d['q'] ?? ''));
+            $sub = trim(($status !== '' ? ucfirst($status) : 'All') . ($q !== '' ? " · search: {$q}" : ''));
+            if ($view === 'borrower') {
+                $req = Request::create('/', 'GET', ['all' => 1, 'status' => $status, 'q' => $q, 'sort' => $d['sort'] ?? '', 'dir' => $d['dir'] ?? '']);
+                $res = app(\App\Http\Controllers\Api\HRManagmentController::class)->lendingBorrowers($req)->getData(true);
+                $rows = array_map(fn ($r) => $r + ['kind' => ($r['member_type'] ?? '') === 'employee' ? 'Employee' : 'Outside'], $res['rows']);
+                $x = ['title' => "Loans per borrower · {$sub}", 'as_of' => \App\Services\LendingCalculator::today(), 'formula' => [], 'rows' => $rows, 'columns' => [
+                    ['key' => 'name', 'label' => 'Borrower', 'type' => 'text'], ['key' => 'code', 'label' => 'ID', 'type' => 'text'],
+                    ['key' => 'loans', 'label' => 'Loans', 'type' => 'int'], ['key' => 'open_loans', 'label' => 'Open', 'type' => 'int'],
+                    ['key' => 'refs', 'label' => 'Loan #', 'type' => 'text'], ['key' => 'last_released', 'label' => 'Last released', 'type' => 'date'],
+                    ['key' => 'principal', 'label' => 'Principal', 'type' => 'money'], ['key' => 'total_payable', 'label' => 'Payable', 'type' => 'money'],
+                    ['key' => 'total_paid', 'label' => 'Paid', 'type' => 'money'], ['key' => 'balance', 'label' => 'Balance', 'type' => 'money'],
+                ]];
+                $base = 'LOANS-PER-BORROWER';
+            } else {
+                $rows = $this->lendingLoanRows(fn ($w) => $w
+                    ->when($status !== '', fn ($z) => $z->where('L.status', $status))
+                    ->when($q !== '', fn ($z) => $z->where(fn ($y) => $y->where('L.reference_no', 'like', "%{$q}%")->orWhere('L.purpose', 'like', "%{$q}%")
+                        ->orWhere('L.co_maker', 'like', "%{$q}%")->orWhere('L.collection_method', 'like', "%{$q}%")
+                        ->orWhere('M.name', 'like', "%{$q}%")->orWhere('M.code', 'like', "%{$q}%"))), $d['sort'] ?? '', $d['dir'] ?? 'desc');
+                $x = ['title' => "Loans · {$sub}", 'as_of' => \App\Services\LendingCalculator::today(), 'formula' => [], 'rows' => $rows, 'columns' => $this->lendingLoanCols()];
+                $base = 'LOANS';
+            }
+            return $this->lendingSend($this->lendingDashSheet($x, $x['rows'], null), $base . '-' . $x['as_of'], $d['format'] ?? 'pdf');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Loans print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    public function lendingBorrowerPrint(Request $request, int $memberId)
+    {
+        $format = $request->query('format') === 'xlsx' ? 'xlsx' : 'pdf';
+        try {
+            $m = \Illuminate\Support\Facades\DB::table('m_lending_member')->where('id', $memberId)->first();
+            abort_unless($m, 404, 'Borrower not found.');
+            $rows = $this->lendingLoanRows(fn ($w) => $w->where('L.member_id', $memberId), '', 'desc');
+            $x = ['title' => 'Borrower · ' . $m->name . ($m->code ? " · {$m->code}" : ''), 'as_of' => \App\Services\LendingCalculator::today(),
+                'formula' => [], 'rows' => $rows, 'columns' => array_values(array_filter($this->lendingLoanCols(), fn ($c) => $c['key'] !== 'name'))];
+            $ss = $this->lendingDashSheet($x, $rows, null);
+            $ss->getActiveSheet()->setTitle('All loans');
+            // one sheet (PDF page) per loan: the same loan document as Print / PDF on a loan
+            $co = $this->loanCompany($request);
+            foreach (\App\Models\LendingLoan::with('member', 'schedules')->where('member_id', $memberId)->orderByDesc('id')->get() as $loan) {
+                $one = $this->loanSheet($loan->toArray(), $co);
+                $sh = $one->getActiveSheet();
+                $sh->setTitle(mb_substr(preg_replace('/[^A-Za-z0-9 -]/', '', (string) $loan->reference_no) ?: "Loan {$loan->id}", 0, 31));
+                $ss->addExternalSheet($sh);
+            }
+            $ss->setActiveSheetIndex(0);
+            return $this->lendingSend($ss, 'BORROWER-' . preg_replace('/[^A-Za-z0-9]+/', '_', $m->name), $format);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface | \Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Borrower print failed: ' . $e->getMessage()], 422);
+        }
+    }
+
+    /** the loans as print rows (same columns as the Loans table) */
+    private function lendingLoanRows(callable $where, string $sort, string $dir): array
+    {
+        $sorts = ['reference_no' => 'L.reference_no', 'member' => 'M.name', 'date_released' => 'L.date_released', 'interest' => 'L.interest_rate', 'term' => 'L.dues',
+            'principal' => 'L.principal', 'total_payable' => 'L.total_payable', 'amount_per_due' => 'L.amount_per_due', 'total_paid' => 'L.total_paid',
+            'balance' => 'L.balance', 'deduction_mode' => 'L.deduction_mode', 'status' => 'L.status'];
+        $qb = \Illuminate\Support\Facades\DB::table('t_lending_loan as L')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id');
+        $where($qb);
+        if (isset($sorts[$sort])) $qb->orderBy($sorts[$sort], $dir === 'asc' ? 'asc' : 'desc');
+        $qb->orderByDesc('L.id');
+        $freq = ['semi_monthly' => 'every 15th / end', 'monthly' => 'monthly', 'weekly' => 'weekly'];
+        $rate = ['per_day' => 'per day', 'per_month' => 'per month', 'fixed' => 'fixed', 'flat' => 'per due · flat'];
+        return $qb->get(['L.*', 'M.name', 'M.code'])->map(function ($l) use ($freq, $rate) {
+            $pct = rtrim(rtrim(number_format((float) $l->interest_rate * 100, 3), '0'), '.') . '%';
+            return [
+                'reference_no' => $l->reference_no, 'name' => $l->name, 'date_released' => $l->date_released,
+                'interest' => $l->interest_type === 'fixed' ? number_format((float) $l->fixed_interest, 2) . ' fixed' : "{$pct} " . ($rate[$l->interest_type] ?? ''),
+                'term' => $l->interest_type === 'flat' ? (($l->dues ?: $l->term_months) . ' dues · ' . ($freq[$l->due_frequency] ?? $l->due_frequency))
+                    : ($l->term_months . ' mo · ' . ($freq[$l->due_frequency] ?? 'monthly')),
+                'principal' => (float) $l->principal, 'total_payable' => (float) $l->total_payable, 'amount_per_due' => (float) $l->amount_per_due,
+                'total_paid' => (float) $l->total_paid, 'balance' => (float) $l->balance,
+                'pay_by' => $l->deduction_mode === 'payroll' ? 'Payroll' : 'Manual', 'status' => ucfirst((string) $l->status),
+            ];
+        })->all();
+    }
+
+    private function lendingLoanCols(): array
+    {
+        return [
+            ['key' => 'reference_no', 'label' => 'Loan #', 'type' => 'text'], ['key' => 'name', 'label' => 'Borrower', 'type' => 'text'],
+            ['key' => 'date_released', 'label' => 'Released', 'type' => 'date'], ['key' => 'interest', 'label' => 'Interest', 'type' => 'text'],
+            ['key' => 'term', 'label' => 'Term', 'type' => 'text'], ['key' => 'principal', 'label' => 'Principal', 'type' => 'money'],
+            ['key' => 'total_payable', 'label' => 'Payable', 'type' => 'money'], ['key' => 'amount_per_due', 'label' => 'Per due', 'type' => 'money'],
+            ['key' => 'total_paid', 'label' => 'Paid', 'type' => 'money'], ['key' => 'balance', 'label' => 'Balance', 'type' => 'money'],
+            ['key' => 'pay_by', 'label' => 'Pay by', 'type' => 'text'], ['key' => 'status', 'label' => 'Status', 'type' => 'text'],
+        ];
+    }
+
+    /** PDF (inline) or Excel download of a spreadsheet */
+    private function lendingSend(Spreadsheet $ss, string $base, string $format)
+    {
+        if ($format === 'xlsx') {
+            $xlsx = $this->tempFile('xlsx');
+            (new Xlsx($ss))->save($xlsx);
+            return response()->download($xlsx, "{$base}.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
+        }
+        $pdf = $this->poToPdf($ss);
+        return response()->download($pdf, "{$base}.pdf", ['Content-Type' => 'application/pdf'], 'inline')->deleteFileAfterSend(true);
     }
 }

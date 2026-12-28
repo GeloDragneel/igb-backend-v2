@@ -596,6 +596,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/hr/contribution-settings', [HR::class, 'saveContribution']);
     Route::get('/hr/contribution-preview', [HR::class, 'contributionPreview']);
     Route::get('/hr/withholding-tax', [HR::class, 'withholdingTax']);
+    Route::get('/lending/borrowers', [HR::class, 'lendingBorrowers']);
     
     // ---------- Employee: shift, salary history, bank, leave credits ----------
     Route::get('/hr/employees', [HR::class, 'employees']);
@@ -686,6 +687,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/lending/config', [HR::class, 'lendingConfigSave']);
     Route::put('/hr/salaries/{id}', [HR::class, 'updateSalary']);
     Route::put('/lending/payments/{id}', [HR::class, 'updateLoanPayment']);
+    Route::get('/lending/dashboard/detail/{key}', [HR::class, 'lendingDashboardDetail']);
 
     // ---------- My profile (the logged-in staff) → ProfileController ----------
     // add at the top of routes/api.php:  use App\Http\Controllers\Api\ProfileController;
@@ -810,6 +812,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/print/payslip', [PrintController::class, 'payslipPrint']);
     Route::get('/print/dtr', [PrintController::class, 'dtrPrint']);
     Route::post('/print/payslip/email', [PrintController::class, 'payslipEmail']);
+    Route::get('/print/lending-dashboard/{key}', [PrintController::class, 'lendingDashPrint']);
+    Route::get('/print/lending-loans', [PrintController::class, 'lendingLoansPrint']);
+    Route::get('/print/lending-borrower/{memberId}', [PrintController::class, 'lendingBorrowerPrint'])->whereNumber('memberId');
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/read', [NotificationController::class, 'read']);
