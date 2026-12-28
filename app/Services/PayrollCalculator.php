@@ -368,7 +368,8 @@ class PayrollCalculator
 
         // tax
         $taxable = round(max(0, $gross - $allowance - $eeContrib), 2);
-        $tax = $this->withholdingTax($taxable, $run->frequency, $to);
+        // unticked on the payslip ("Deduct in this payroll · this employee only") → no withholding tax in this payroll
+        $tax = !empty($skip?->skip_tax) ? 0.0 : $this->withholdingTax($taxable, $run->frequency, $to);
         $line('deduction', 'WTAX', 'Withholding tax', $tax);
 
         // loans (never more than what is left)

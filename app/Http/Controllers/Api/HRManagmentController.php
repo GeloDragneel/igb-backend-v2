@@ -91,17 +91,23 @@ class HRManagmentController extends Controller
         $d = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:m_employee,id'],
             'skip_sss' => ['boolean'], 'skip_philhealth' => ['boolean'], 'skip_pagibig' => ['boolean'], 'skip_loans' => ['boolean'],
+            'skip_tax' => ['boolean'],                                                    // withholding tax not deducted for this employee in this payroll
             'skip_loan_ids' => ['nullable', 'array'], 'skip_loan_ids.*' => ['integer'],
             'remarks' => ['nullable', 'string', 'max:255'],
         ]);
         $run = PayrollRun::findOrFail($id);
         if (!in_array($run->status, ['draft', 'computed'], true)) abort(422, 'The payroll is already approved. Undo the approval first.');
         $flags = array_map(fn ($k) => (bool) ($d[$k] ?? false), ['skip_sss' => 'skip_sss', 'skip_philhealth' => 'skip_philhealth', 'skip_pagibig' => 'skip_pagibig', 'skip_loans' => 'skip_loans']);
+        $skipTax = (bool) ($d['skip_tax'] ?? false);
         $loanIds = array_values(array_unique(array_map('intval', $d['skip_loan_ids'] ?? [])));
-        if (in_array(true, $flags, true) || $loanIds) {
+        if (in_array(true, $flags, true) || $loanIds || $skipTax) {
             PayrollExclusion::updateOrCreate(['payroll_run_id' => $run->id, 'employee_id' => $d['employee_id']], $flags + [
                 'skip_loan_ids' => $loanIds ?: null, 'remarks' => $d['remarks'] ?? null, 'created_by' => $this->me($request),
             ]);
+            // skip_tax saved directly (the model's fillable list doesn't have to change)
+            if (\Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'skip_tax')) {
+                DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->update(['skip_tax' => $skipTax]);
+            }
         } else {
             PayrollExclusion::query()->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->delete();
         }
