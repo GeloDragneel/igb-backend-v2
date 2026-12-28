@@ -269,8 +269,10 @@ class PayrollCalculator
             $code = $filedWork[$key] ?? null;
             if (!$code || !in_array($a->day_type, ['regular', 'rest_day'], true)) continue;   // filed · work day or rest day (holiday pays its own)
             // same as a regular holiday: 1 full day + the hours worked × hourly × (rate − 1)
-            $mult = (float) ($rates[$code] ?? 2);
-            $label = $code === 'BDAY' ? 'Birthday Work' : ('Fiesta Work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''));
+            //   on his REST DAY it is a "regular holiday on a rest day": rate BDAY_RD / FIESTA_RD 2.60 (2.00 × 1.30)
+            $rd = $a->day_type === 'rest_day';
+            $mult = $rd ? (float) ($rates["{$code}_RD"] ?? ((float) ($rates[$code] ?? 2) * 1.30)) : (float) ($rates[$code] ?? 2);
+            $label = ($code === 'BDAY' ? 'Birthday Work' : ('Fiesta Work' . (isset($fiestas[$key]) ? " · {$fiestas[$key]->name}" : ''))) . ($rd ? ' · rest day' : '');
             $when = $a->work_date->format('M d');
             $holidayPay += $daily;
             $line('earning', "{$code}_DAY", "{$label} {$when}", round($daily, 2), 1, $daily);
@@ -290,9 +292,12 @@ class PayrollCalculator
             $bf = $filedWork[$ot->work_date->format('Y-m-d')] ?? null;
             $tag = '';
             if ($bf) {
-                $code = "{$bf}_OT";
-                $mult = (float) ($rates[$code] ?? ((float) ($rates[$bf] ?? 2) * 1.30));
-                $tag = $bf === 'BDAY' ? ' (Birthday Work)' : ' (Fiesta Work)';
+                // OT on his rest day too → BDAY_RD_OT / FIESTA_RD_OT 3.38 (2.60 × 1.30) · work day → BDAY_OT / FIESTA_OT 2.60
+                $otRd = ($att->first(fn ($x) => $x->work_date->format('Y-m-d') === $ot->work_date->format('Y-m-d'))?->day_type) === 'rest_day';
+                $code = $otRd ? "{$bf}_RD_OT" : "{$bf}_OT";
+                $base = $otRd ? (float) ($rates["{$bf}_RD"] ?? ((float) ($rates[$bf] ?? 2) * 1.30)) : (float) ($rates[$bf] ?? 2);
+                $mult = (float) ($rates[$code] ?? round($base * 1.30, 4));
+                $tag = ($bf === 'BDAY' ? ' (Birthday Work' : ' (Fiesta Work') . ($otRd ? ' · rest day)' : ')');
             }
             $amt = round($ot->minutes * $perMinute * $mult, 2);
             $otPay += $amt;
