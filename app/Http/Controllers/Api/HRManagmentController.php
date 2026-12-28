@@ -2407,9 +2407,46 @@ class HRManagmentController extends Controller
         $d = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01'], 'date' => ['nullable', 'date'],
             'or_number' => ['nullable', 'string', 'max:50'], 'remarks' => ['nullable', 'string', 'max:255'],
+            'schedule_id' => ['nullable', 'integer'],                                  // per record: pay THIS due only
         ]);
+        if (!empty($d['schedule_id'])) {
+            $this->attempt(fn () => $this->payOneDue($id, (int) $d['schedule_id'], round((float) $d['amount'], 2), $d['date'] ?? LendingCalculator::today(),
+                $this->me($request), $d['or_number'] ?? null, $d['remarks'] ?? null));
+            return response()->json(['message' => 'Payment saved.', 'loan' => LendingLoan::with('schedules', 'payments')->find($id)]);
+        }
         $this->attempt(fn () => $this->lending->pay(LendingLoan::findOrFail($id), (float) $d['amount'], $d['date'] ?? LendingCalculator::today(),
             'manual', null, $this->me($request), $d['or_number'] ?? null, $d['remarks'] ?? null));
         return response()->json(['message' => 'Payment saved.', 'loan' => LendingLoan::with('schedules', 'payments')->find($id)]);
+    }
+
+    /** pay ONE due of a released loan: its penalty first, then the due (no more than what is left of it) · the loan totals again */
+    private function payOneDue(int $loanId, int $scheduleId, float $amount, $date, ?int $by, ?string $or, ?string $remarks): void
+    {
+        DB::transaction(function () use ($loanId, $scheduleId, $amount, $date, $by, $or, $remarks) {
+            $loan = LendingLoan::query()->lockForUpdate()->findOrFail($loanId);
+            if ($loan->status !== 'released') throw new \RuntimeException('Only a released loan can be paid.');
+            $s = \App\Models\LendingLoanSchedule::query()->lockForUpdate()->where('loan_id', $loanId)->findOrFail($scheduleId);
+            if ($s->status === 'paid') throw new \RuntimeException("Due #{$s->due_no} is already paid.");
+            $penOwed = max(0, round((float) $s->penalty - (float) \App\Models\LendingLoanPayment::query()->where('schedule_id', $s->id)->sum('penalty_paid'), 2));
+            $dueOwed = max(0, round((float) $s->amount_due - (float) $s->amount_paid, 2));
+            if ($amount > $penOwed + $dueOwed + 0.004) throw new \RuntimeException('More than what is left on due #' . $s->due_no . ' (' . number_format($penOwed + $dueOwed, 2) . ').');
+            $penPaid = min($amount, $penOwed);
+            $duePaid = round($amount - $penPaid, 2);
+            $day = \Carbon\CarbonImmutable::parse($date)->toDateString();
+            $s->amount_paid = round((float) $s->amount_paid + $duePaid, 2);
+            $s->status = $s->amount_paid + 0.004 >= (float) $s->amount_due ? 'paid' : ($s->amount_paid > 0.004 ? 'partial' : 'unpaid');
+            if ($s->status === 'paid') $s->paid_date = $day;
+            $s->save();
+            \App\Models\LendingLoanPayment::create([
+                'loan_id' => $loan->id, 'schedule_id' => $s->id, 'payment_date' => $day,
+                'amount' => $duePaid, 'penalty_paid' => $penPaid, 'source' => 'manual',
+                'or_number' => $or, 'remarks' => $remarks ?: "Due #{$s->due_no}", 'received_by' => $by,
+            ]);
+            $paid = round((float) $loan->payments()->sum('amount'), 2);
+            $loan->update([
+                'total_paid' => $paid, 'balance' => round((float) $loan->total_payable - $paid, 2),
+                'status' => (float) $loan->total_payable - $paid <= 0.004 ? 'paid' : 'released',
+            ]);
+        });
     }
 }

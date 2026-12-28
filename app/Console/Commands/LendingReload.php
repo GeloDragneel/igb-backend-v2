@@ -89,9 +89,23 @@ class LendingReload extends Command
                     foreach ($dues as $i => &$dd) $dd['due_no'] = $i + 1;
                     unset($dd);
                 }
+                // a PAID due paid LESS than principal + interest = PARTIAL: still owed (amount due = principal + interest)
+                //   (a loan whose short and over payments cancel out, e.g. 800 + 760 for 780 + 780, is kept as the sheet has it)
+                $net = 0.0;
+                foreach ($dues as $d) if ($d['paid']) $net += $d['principal'] + $d['interest'] - $d['amount'];
+                foreach ($dues as &$dd) {
+                    $full = round($dd['principal'] + $dd['interest'], 2);
+                    $dd['paid_amount'] = $dd['paid'] ? $dd['amount'] : 0;
+                    $dd['state'] = $dd['paid'] ? 'paid' : 'unpaid';
+                    if ($dd['paid'] && abs($net) > 0.05 && $dd['amount'] + 0.004 < $full) {
+                        $dd['amount'] = $full;
+                        $dd['state'] = $dd['paid_amount'] > 0.004 ? 'partial' : 'unpaid';
+                    }
+                }
+                unset($dd);
                 $payable = round(array_sum(array_column($dues, 'amount')), 2);
                 $interest = round(array_sum(array_column($dues, 'interest')), 2);
-                $paid = round(array_sum(array_map(fn ($d) => $d['paid'] ? $d['amount'] : 0, $dues)), 2);
+                $paid = round(array_sum(array_column($dues, 'paid_amount')), 2);
                 $balance = round(max(0, $payable - $paid), 2);
                 $empId = $memEmp[$l['member']] ?? null;
                 // no collection method in the sheet → employee = Salary Deduction (payroll), outside member = OTC
@@ -114,18 +128,19 @@ class LendingReload extends Command
                     $sid = $ins($T_SCHED, [
                         'loan_id' => $loanId, 'due_no' => $d['due_no'], 'due_date' => $d['due_date'],
                         'principal_due' => $d['principal'], 'interest_due' => $d['interest'], 'amount_due' => $d['amount'],
-                        'amount_paid' => $d['paid'] ? $d['amount'] : 0, 'penalty' => 0, 'status' => $d['paid'] ? 'paid' : 'unpaid',
-                        'paid_date' => $d['paid'] ? $d['pay_date'] : null,
+                        'amount_paid' => $d['paid_amount'], 'penalty' => 0, 'status' => $d['state'],
+                        'paid_date' => $d['paid_amount'] > 0.004 ? $d['pay_date'] : null,
                     ]);
                     $nDue++;
-                    if (!$d['paid']) continue;
+                    if ($d['paid_amount'] <= 0.004) continue;
+                    $intPaid = round(min($d['interest'], $d['paid_amount']), 2);           // interest first, then principal
                     $ins($T_PAY, [
-                        'loan_id' => $loanId, 'schedule_id' => $sid, 'payment_date' => $d['pay_date'], 'amount' => $d['amount'],
-                        'principal_paid' => $d['principal'], 'interest_paid' => $d['interest'], 'penalty_paid' => 0,
+                        'loan_id' => $loanId, 'schedule_id' => $sid, 'payment_date' => $d['pay_date'], 'amount' => $d['paid_amount'],
+                        'principal_paid' => round($d['paid_amount'] - $intPaid, 2), 'interest_paid' => $intPaid, 'penalty_paid' => 0,
                         'payment_type' => 'Regular Monthly Dues', 'or_number' => $d['ar'], 'source' => 'manual',
                         'remarks' => "Excel · Payment #{$d['due_no']}",
                     ]);
-                    $nPay++; $collected += $d['amount'];
+                    $nPay++; $collected += $d['paid_amount'];
                 }
             }
 
