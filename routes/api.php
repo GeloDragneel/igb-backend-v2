@@ -821,6 +821,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/print/lending-loans', [PrintController::class, 'lendingLoansPrint']);
     Route::get('/print/lending-borrower/{memberId}', [PrintController::class, 'lendingBorrowerPrint'])->whereNumber('memberId');
     Route::get('/print/lending-report/{report}', [PrintController::class, 'lendingReportPrint'])->whereIn('report', ['income-statement', 'journal', 'ledger']);
+    Route::get('/print/lending-collection', [PrintController::class, 'lendingCollectionPrint']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/read', [NotificationController::class, 'read']);
