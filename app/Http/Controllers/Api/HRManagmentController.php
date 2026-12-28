@@ -668,7 +668,16 @@ class HRManagmentController extends Controller
         $row->fill($d + ['source' => 'manual', 'updated_by' => $this->me($request)]);
         if (!$row->exists) $row->created_by = $this->me($request);
         $shift = !empty($d['shift_id']) ? Shift::find($d['shift_id']) : $this->attendanceCalc->shiftOf(Employee::find($d['employee_id']));
-        $this->attendanceCalc->compute($row, $shift)->save();
+        $this->attendanceCalc->compute($row, $shift);
+        // HALF DAY chosen on the entry: kept (the times don't change it back) · pays half a day,
+        //   so the missing half is not deducted again as late / undertime
+        if (($d['status'] ?? null) === 'half_day') {
+            $row->status = 'half_day';
+            $row->late_minutes = 0;
+            $row->undertime_minutes = 0;
+            $row->overbreak_minutes = 0;
+        }
+        $row->save();
         return response()->json(['message' => 'Attendance saved.', 'attendance' => $row->fresh()]);
     }
 
