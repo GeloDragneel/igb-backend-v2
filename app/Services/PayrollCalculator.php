@@ -339,6 +339,16 @@ class PayrollCalculator
         // skipped for this employee in this payroll (set before approval)
         $skip = PayrollExclusion::query()->where('payroll_run_id', $run->id)->where('employee_id', $e->id)->first();
         $skipped = ['SSS' => (bool) $skip?->skip_sss, 'PHILHEALTH' => (bool) $skip?->skip_philhealth, 'PAGIBIG' => (bool) $skip?->skip_pagibig];
+        // bracket chosen on the payslip for this employee in this payroll (instead of the bracket of the gross)
+        if (!empty($skip?->sss_bracket_id) && ($b = SssBracket::find($skip->sss_bracket_id))) {
+            $c['SSS'] = ['ee' => (float) $b->ee, 'er' => (float) $b->er, 'ec' => (float) $b->ec, 'base' => (float) $b->mo_sal_credit, 'bracket' => $b->bracket_code];
+        }
+        if (!empty($skip?->phic_bracket_id) && ($b = PhicBracket::find($skip->phic_bracket_id))) {
+            $c['PHILHEALTH'] = ['ee' => (float) $b->ps, 'er' => (float) $b->es, 'ec' => 0.0, 'base' => (float) $b->mo_sal_credit, 'bracket' => $b->bracket_code];
+        }
+        if ($skip && $skip->pagibig_ee !== null && isset($skip->pagibig_ee)) {
+            $c['PAGIBIG']['ee'] = (float) $skip->pagibig_ee;
+        }
         $part = function (string $type) use ($c, $run, $skipped) {
             $share = $skipped[$type] ? 0.0 : $run->shareOf($type);
             return array_map(fn ($v) => round((float) $v * $share, 2), ['ee' => $c[$type]['ee'], 'er' => $c[$type]['er'], 'ec' => $c[$type]['ec']]);

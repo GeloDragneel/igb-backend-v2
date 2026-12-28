@@ -92,6 +92,8 @@ class HRManagmentController extends Controller
             'employee_id' => ['required', 'integer', 'exists:m_employee,id'],
             'skip_sss' => ['boolean'], 'skip_philhealth' => ['boolean'], 'skip_pagibig' => ['boolean'], 'skip_loans' => ['boolean'],
             'skip_tax' => ['boolean'],                                                    // withholding tax not deducted for this employee in this payroll
+            // bracket chosen on the payslip (null = automatic by the gross)
+            'sss_bracket_id' => ['nullable', 'integer'], 'phic_bracket_id' => ['nullable', 'integer'], 'pagibig_ee' => ['nullable', 'numeric', 'min:0'],
             'skip_loan_ids' => ['nullable', 'array'], 'skip_loan_ids.*' => ['integer'],
             'remarks' => ['nullable', 'string', 'max:255'],
         ]);
@@ -99,14 +101,20 @@ class HRManagmentController extends Controller
         if (!in_array($run->status, ['draft', 'computed'], true)) abort(422, 'The payroll is already approved. Undo the approval first.');
         $flags = array_map(fn ($k) => (bool) ($d[$k] ?? false), ['skip_sss' => 'skip_sss', 'skip_philhealth' => 'skip_philhealth', 'skip_pagibig' => 'skip_pagibig', 'skip_loans' => 'skip_loans']);
         $skipTax = (bool) ($d['skip_tax'] ?? false);
+        $pick = ['sss_bracket_id' => $d['sss_bracket_id'] ?? null, 'phic_bracket_id' => $d['phic_bracket_id'] ?? null,
+            'pagibig_ee' => isset($d['pagibig_ee']) && $d['pagibig_ee'] !== '' ? round((float) $d['pagibig_ee'], 2) : null];
+        $hasPick = count(array_filter($pick, fn ($v) => $v !== null)) > 0;
         $loanIds = array_values(array_unique(array_map('intval', $d['skip_loan_ids'] ?? [])));
-        if (in_array(true, $flags, true) || $loanIds || $skipTax) {
+        if (in_array(true, $flags, true) || $loanIds || $skipTax || $hasPick) {
             PayrollExclusion::updateOrCreate(['payroll_run_id' => $run->id, 'employee_id' => $d['employee_id']], $flags + [
                 'skip_loan_ids' => $loanIds ?: null, 'remarks' => $d['remarks'] ?? null, 'created_by' => $this->me($request),
             ]);
             // skip_tax saved directly (the model's fillable list doesn't have to change)
             if (\Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'skip_tax')) {
                 DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->update(['skip_tax' => $skipTax]);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'sss_bracket_id')) {
+                DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->update($pick);
             }
         } else {
             PayrollExclusion::query()->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->delete();
