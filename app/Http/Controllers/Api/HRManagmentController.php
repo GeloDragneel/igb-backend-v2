@@ -2443,9 +2443,12 @@ class HRManagmentController extends Controller
             $s->status = $s->amount_paid + 0.004 >= (float) $s->amount_due ? 'paid' : ($s->amount_paid > 0.004 ? 'partial' : 'unpaid');
             if ($s->status === 'paid') $s->paid_date = $day;
             $s->save();
+            // interest first, then principal (what is left of this due's interest)
+            $intLeft = max(0, round((float) $s->interest_due - (float) \App\Models\LendingLoanPayment::query()->where('schedule_id', $s->id)->sum('interest_paid'), 2));
+            $intPaid = round(min($duePaid, $intLeft), 2);
             \App\Models\LendingLoanPayment::create([
                 'loan_id' => $loan->id, 'schedule_id' => $s->id, 'payment_date' => $day,
-                'amount' => $duePaid, 'penalty_paid' => $penPaid, 'source' => 'manual',
+                'amount' => $duePaid, 'interest_paid' => $intPaid, 'principal_paid' => round($duePaid - $intPaid, 2), 'penalty_paid' => $penPaid, 'source' => 'manual',
                 'or_number' => $or, 'remarks' => $remarks ?: "Due #{$s->due_no}", 'received_by' => $by,
             ]);
             $paid = round((float) $loan->payments()->sum('amount'), 2);
@@ -2454,5 +2457,33 @@ class HRManagmentController extends Controller
                 'status' => (float) $loan->total_payable - $paid <= 0.004 ? 'paid' : 'released',
             ]);
         });
+    }
+
+    /* DELETE /lending/payments/{id}   { confirm: "DELETE" }   a manual payment: its due gets the amount back (unpaid / partial), the loan totals again
+       payroll deductions are removed from Payroll (undo the approval), not here */
+    public function deleteLoanPayment(Request $request, int $id)
+    {
+        $request->validate(['confirm' => ['required', 'in:DELETE']], ['confirm.in' => 'Type DELETE to delete the payment.']);
+        $loanId = null;
+        $this->attempt(function () use ($id, &$loanId) {
+            DB::transaction(function () use ($id, &$loanId) {
+                $p = \App\Models\LendingLoanPayment::query()->lockForUpdate()->findOrFail($id);
+                if ($p->source === 'payroll' || $p->payroll_item_id) throw new \RuntimeException('This payment came from payroll. Undo the payroll approval instead.');
+                $loan = LendingLoan::query()->lockForUpdate()->findOrFail($p->loan_id);
+                $loanId = $loan->id;
+                if ($p->schedule_id && ($s = \App\Models\LendingLoanSchedule::query()->lockForUpdate()->find($p->schedule_id))) {
+                    $s->amount_paid = max(0, round((float) $s->amount_paid - (float) $p->amount, 2));
+                    $s->status = $s->amount_paid <= 0.004 ? 'unpaid' : ($s->amount_paid + 0.004 >= (float) $s->amount_due ? 'paid' : 'partial');
+                    if ($s->status !== 'paid') $s->paid_date = null;
+                    $s->save();
+                }
+                $p->delete();
+                $paid = round((float) $loan->payments()->sum('amount'), 2);
+                $balance = round((float) $loan->total_payable - $paid, 2);
+                $loan->update(['total_paid' => $paid, 'balance' => $balance,
+                    'status' => in_array($loan->status, ['paid', 'released'], true) ? ($balance <= 0.004 ? 'paid' : 'released') : $loan->status]);
+            });
+        });
+        return response()->json(['message' => 'Payment deleted.', 'loan' => LendingLoan::with('schedules', 'payments')->find($loanId)]);
     }
 }
