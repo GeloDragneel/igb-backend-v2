@@ -1401,7 +1401,8 @@ class HRManagmentController extends Controller
         return response()->json([
             // 'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name')->where('payroll_run_id', $id)->get(),
             // draft / computed: active employees only · approved / released: everyone who was paid
-            'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name')->where('payroll_run_id', $id)
+            // company_caid: for the "Company" filter on the payroll list
+            'run' => $run, 'items' => PayrollItem::query()->with('employee:id,last_name,first_name,middle_name,company_caid')->where('payroll_run_id', $id)
                 ->when(in_array($run->status, ['draft', 'computed'], true), fn ($q) => $q->whereHas('employee', fn ($e) => $e->where('is_active', 1)))->get(),
             'exclusions' => PayrollExclusion::query()->where('payroll_run_id', $id)->get()->keyBy('employee_id'),
         ]);

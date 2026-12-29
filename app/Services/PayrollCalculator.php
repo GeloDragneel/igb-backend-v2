@@ -285,6 +285,7 @@ class PayrollCalculator
         // overtime (approved)
         $otPay = 0.0;
         $otMinutes = 0;
+        $otNd = [];                                                                     // [overtime, night minutes, OT rate, ND rate, tag]
         foreach (Overtime::query()->where('employee_id', $e->id)->where('status', 'approved')->whereBetween('work_date', [$from, $to])->get() as $ot) {
             $code = $ot->pay_rate_code ?: 'REG_OT';
             $mult = $rates[$code] ?? 1.25;
@@ -303,6 +304,13 @@ class PayrollCalculator
             $otPay += $amt;
             $otMinutes += (int) $ot->minutes;
             $line('earning', $code, "Overtime {$ot->work_date->format('M d')}{$tag}", $amt, round($ot->minutes / 60, 2), $hourly * $mult, 'overtime', $ot->id);
+            // NIGHT DIFF ON OVERTIME: OT minutes inside the night-diff window (10 PM – 6 AM) → + hourly × OT rate × ND rate (10%)
+            //   (the shift's own night diff is below; OT time is outside the shift, so it is counted here)
+            if ($ot->time_start && $ot->time_end && ($ndSet = NightDiffSetting::inForce($ot->work_date->toDateString()))) {
+                $night = $this->attendance->overlapNight(CarbonImmutable::parse($ot->time_start), CarbonImmutable::parse($ot->time_end), $ndSet);
+                $night = min($night, (int) $ot->minutes);                               // never more than the approved OT
+                if ($night > 0) $otNd[] = [$ot, $night, $mult, (float) $ndSet->rate, $tag];
+            }
         }
         $otPay = round($otPay, 2);
 
@@ -310,6 +318,13 @@ class PayrollCalculator
         $ndRate = (float) (NightDiffSetting::inForce($to)?->rate ?? 0);
         $ndPay = round($ndMinutes * $perMinute * $ndRate, 2);
         $line('earning', 'ND', 'Night differential', $ndPay, round($ndMinutes / 60, 2), $hourly * $ndRate);
+        foreach ($otNd as [$ot, $night, $mult, $rate, $tag]) {
+            $amt = round($night * $perMinute * $mult * $rate, 2);
+            $ndPay += $amt;
+            $ndMinutes += $night;
+            $line('earning', 'OT_ND', "Night differential on overtime {$ot->work_date->format('M d')}{$tag}", $amt, round($night / 60, 2), $hourly * $mult * $rate, 'overtime', $ot->id);
+        }
+        $ndPay = round($ndPay, 2);
 
         // $allowance = round((float) ($salary?->allowance ?? $e->allowance ?? 0) / $perMonth, 2);
         // $line('earning', 'ALLOW', 'Allowance', $allowance);
