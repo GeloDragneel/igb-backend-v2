@@ -1557,7 +1557,11 @@ class HRManagmentController extends Controller
         $paid = (clone $dues)->where('S.status', 'paid')
             ->selectRaw('COALESCE(SUM(S.amount_due),0) AS amount, COALESCE(SUM(S.principal_due),0) AS principal, COALESCE(SUM(S.interest_due),0) AS interest')->first();
         $open = (clone $dues)->where('S.status', '<>', 'paid')
-            ->selectRaw('COALESCE(SUM(S.amount_due - S.amount_paid),0) AS amount, COALESCE(SUM(S.principal_due),0) AS principal, COALESCE(SUM(S.interest_due),0) AS interest')->first();
+            ->selectRaw('COALESCE(SUM(S.amount_due - S.amount_paid),0) AS amount,
+                COALESCE(SUM(S.principal_due - GREATEST(0, S.amount_paid - S.interest_due)),0) AS principal,
+                COALESCE(SUM(GREATEST(0, S.interest_due - S.amount_paid)),0) AS interest')->first();
+            // a partly paid due: what was paid comes off its interest first, then its principal
+            //   → Outstanding Principal + Future Interest = Total Receivable
 
         $base = fn () => DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id');
 
@@ -1599,7 +1603,9 @@ class HRManagmentController extends Controller
         $inv = fn () => DB::table('t_lending_investment as I')->leftJoin('m_lending_member as M', 'M.id', '=', 'I.member_id');
         $loan = fn () => DB::table('t_lending_loan as L')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')->whereIn('L.status', self::LENDING_LIVE);
         $sched = '(SELECT loan_id, COUNT(*) n, SUM(principal_due) principal, SUM(interest_due) interest, SUM(amount_due - amount_paid) open_amount,
-                    SUM(amount_due) amount, MIN(due_date) next_due FROM t_lending_loan_schedule WHERE status %s GROUP BY loan_id) AS X';
+                    SUM(amount_due) amount, MIN(due_date) next_due,
+                    SUM(principal_due - GREATEST(0, amount_paid - interest_due)) open_principal, SUM(GREATEST(0, interest_due - amount_paid)) open_interest
+                    FROM t_lending_loan_schedule WHERE status %s GROUP BY loan_id) AS X';
         $invCols = [['reference_no', 'Ref #'], ['name', 'Investor'], ['date_invested', 'Date invested', 'date']];
         $loanCols = [['reference_no', 'Loan #'], ['name', 'Borrower'], ['date_released', 'Released', 'date']];
 
@@ -1662,10 +1668,10 @@ class HRManagmentController extends Controller
             case 'future_interest':
                 $title = ['total_receivable' => 'Total Receivable', 'outstanding_principal' => 'Outstanding Principal', 'future_interest' => 'Future Interest'][$key];
                 $formula = $key === 'total_receivable' ? [['Outstanding Principal', 'outstanding_principal', $f['open_principal'], '+'], ['Future Interest', 'future_interest', $f['open_interest'], '+'],
-                    ['Partly paid on unpaid dues', null, $f['open_principal'] + $f['open_interest'] - $f['open_amount'], '−']] : [];
+                    ] : [];
                 $rows = $loan()->join(DB::raw(sprintf($sched, "<> 'paid'")), 'X.loan_id', '=', 'L.id')
-                    ->selectRaw('L.reference_no, M.name, L.date_released, X.n AS dues, X.next_due, X.open_amount AS amount, X.principal, X.interest')
-                    ->orderByDesc($key === 'total_receivable' ? 'X.open_amount' : ($key === 'outstanding_principal' ? 'X.principal' : 'X.interest'))->get();
+                    ->selectRaw('L.reference_no, M.name, L.date_released, X.n AS dues, X.next_due, X.open_amount AS amount, X.open_principal AS principal, X.open_interest AS interest')
+                    ->orderByDesc($key === 'total_receivable' ? 'X.open_amount' : ($key === 'outstanding_principal' ? 'X.open_principal' : 'X.open_interest'))->get();
                 $cols = [...$loanCols, ['dues', 'Unpaid dues', 'int'], ['next_due', 'Next due', 'date'], ['amount', 'Receivable', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
                 $sum = ['total_receivable' => 'amount', 'outstanding_principal' => 'principal', 'future_interest' => 'interest'][$key];
                 break;
@@ -1696,7 +1702,11 @@ class HRManagmentController extends Controller
         $dues = DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')->whereIn('L.status', $live);
         $paid = (clone $dues)->where('S.status', 'paid')->selectRaw('COALESCE(SUM(S.interest_due),0) AS interest')->first();
         $open = (clone $dues)->where('S.status', '<>', 'paid')
-            ->selectRaw('COALESCE(SUM(S.amount_due - S.amount_paid),0) AS amount, COALESCE(SUM(S.principal_due),0) AS principal, COALESCE(SUM(S.interest_due),0) AS interest')->first();
+            ->selectRaw('COALESCE(SUM(S.amount_due - S.amount_paid),0) AS amount,
+                COALESCE(SUM(S.principal_due - GREATEST(0, S.amount_paid - S.interest_due)),0) AS principal,
+                COALESCE(SUM(GREATEST(0, S.interest_due - S.amount_paid)),0) AS interest')->first();
+            // a partly paid due: what was paid comes off its interest first, then its principal
+            //   → Outstanding Principal + Future Interest = Total Receivable
         $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
             ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal')->first();
         return [
