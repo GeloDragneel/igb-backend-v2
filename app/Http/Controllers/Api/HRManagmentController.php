@@ -1711,19 +1711,18 @@ class HRManagmentController extends Controller
                     ->whereIn('L.status', self::LENDING_LIVE)->where('S.status', '<>', 'paid')->whereYear('S.due_date', $yr);
                 $P = 'S.principal_due - GREATEST(0, S.amount_paid - S.interest_due)';
                 $I = 'GREATEST(0, S.interest_due - S.amount_paid)';
-                // the months of the year: Jan … Dec (only months with dues) → shown as the sum at the top
-                $formula = [];
-                foreach ($open()->groupByRaw('MONTH(S.due_date)')->orderByRaw('MONTH(S.due_date)')
-                    ->selectRaw("MONTH(S.due_date) AS m, COUNT(*) AS n, SUM({$P}) AS p, SUM({$I}) AS i")->get() as $k => $mo) {
-                    $formula[] = [CarbonImmutable::create($yr, (int) $mo->m, 1)->format('M Y') . " · {$mo->n} due(s) · principal " . number_format((float) $mo->p, 2) . ' · interest ' . number_format((float) $mo->i, 2),
-                        null, (float) $mo->p + (float) $mo->i, '+'];
-                }
+                // per BORROWER: every borrower with dues in that year, their loans, principal + interest
+                $tot = $open()->selectRaw("COALESCE(SUM({$P}),0) AS p, COALESCE(SUM({$I}),0) AS i")->first();
+                $formula = [['Principal', null, (float) $tot->p, '+'], ['Interest', null, (float) $tot->i, '+']];
                 $rows = $open()->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
-                    ->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
-                    ->selectRaw("L.reference_no, M.name, L.date_released, COUNT(*) AS dues, MIN(S.due_date) AS first_due, MAX(S.due_date) AS last_due,
+                    ->groupBy('L.member_id', 'M.code', 'M.name')
+                    ->selectRaw("M.code AS reference_no, M.name, COUNT(DISTINCT L.id) AS loans,
+                                 GROUP_CONCAT(DISTINCT L.reference_no ORDER BY L.reference_no SEPARATOR ', ') AS loan_nos,
+                                 COUNT(*) AS dues, MIN(S.due_date) AS first_due, MAX(S.due_date) AS last_due,
                                  SUM({$P}) + SUM({$I}) AS amount, SUM({$P}) AS principal, SUM({$I}) AS interest")
-                    ->orderByDesc('amount')->get();
-                $cols = [...$loanCols, ['dues', "Dues in {$yr}", 'int'], ['first_due', 'First due', 'date'], ['last_due', 'Last due', 'date'],
+                    ->orderBy('M.name')->get();
+                $cols = [['reference_no', 'Member #'], ['name', 'Borrower'], ['loans', 'Loans', 'int'], ['loan_nos', 'Loan #'],
+                    ['dues', "Dues in {$yr}", 'int'], ['first_due', 'First due', 'date'], ['last_due', 'Last due', 'date'],
                     ['amount', 'Receivable', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
                 $sum = 'amount';
         }
