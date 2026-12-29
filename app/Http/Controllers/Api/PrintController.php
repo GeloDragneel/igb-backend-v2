@@ -4152,6 +4152,27 @@ private ?string $poLogoTmp = null;
             $r += 2;
         }
 
+        // receivable by year (Total Receivable popup): YEAR · PRINCIPAL · INTEREST · TOTAL
+        if (!empty($x['years'])) {
+            $y0 = $r;
+            foreach (['YEAR', 'PRINCIPAL', 'INTEREST', 'TOTAL RECEIVABLE'] as $i => $h) $sh->setCellValue(Coordinate::stringFromColumnIndex($i + 1) . $r, $h);
+            $sh->getStyle("A{$r}:D{$r}")->getFont()->setBold(true)->setSize(9);
+            $sh->getStyle("A{$r}:D{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E2E8F0');
+            $r++;
+            foreach ($x['years'] as $y) {
+                $sh->setCellValue("A{$r}", "{$y['year']} receivable");
+                $sh->setCellValueExplicit("B{$r}", (float) $y['principal'], DataType::TYPE_NUMERIC);
+                $sh->setCellValueExplicit("C{$r}", (float) $y['interest'], DataType::TYPE_NUMERIC);
+                $sh->setCellValueExplicit("D{$r}", (float) $y['total'], DataType::TYPE_NUMERIC);
+                $sh->getStyle("D{$r}")->getFont()->setBold(true);
+                $r++;
+            }
+            $sh->getStyle("B{$y0}:D{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
+            $sh->getStyle("B{$y0}:D{$r}")->getAlignment()->setHorizontal('right');
+            $sh->getStyle("A{$y0}:D" . ($r - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+            $r++;
+        }
+
         // the rows
         if ($x['columns']) {
             $head = $r;

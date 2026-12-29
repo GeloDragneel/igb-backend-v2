@@ -1692,6 +1692,15 @@ class HRManagmentController extends Controller
                     ->orderByDesc($key === 'total_receivable' ? 'X.open_amount' : ($key === 'outstanding_principal' ? 'X.open_principal' : 'X.open_interest'))->get();
                 $cols = [...$loanCols, ['dues', 'Unpaid dues', 'int'], ['next_due', 'Next due', 'date'], ['amount', 'Receivable', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
                 $sum = ['total_receivable' => 'amount', 'outstanding_principal' => 'principal', 'future_interest' => 'interest'][$key];
+                // receivable by the YEAR the dues fall due (2026 receivable, 2027 receivable, …) · same open principal / interest as above
+                $years = DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')
+                    ->whereIn('L.status', self::LENDING_LIVE)->where('S.status', '<>', 'paid')
+                    ->groupByRaw('YEAR(S.due_date)')->orderByRaw('YEAR(S.due_date)')
+                    ->selectRaw('YEAR(S.due_date) AS year, COUNT(*) AS dues,
+                                 SUM(S.principal_due - GREATEST(0, S.amount_paid - S.interest_due)) AS principal,
+                                 SUM(GREATEST(0, S.interest_due - S.amount_paid)) AS interest')->get()
+                    ->map(fn ($y) => ['year' => (int) $y->year, 'dues' => (int) $y->dues, 'principal' => $r($y->principal), 'interest' => $r($y->interest),
+                        'total' => $r((float) $y->principal + (float) $y->interest)])->values()->all();
                 break;
             default:
                 abort(404, 'Unknown dashboard amount.');
@@ -1705,6 +1714,7 @@ class HRManagmentController extends Controller
             'rows' => $rows,
             'total' => $sum ? $r($rows->sum(fn ($x) => (float) ($x[$sum] ?? 0))) : null,
             'total_key' => $sum,
+            'years' => $years ?? [],
         ]);
     }
 
