@@ -1703,7 +1703,29 @@ class HRManagmentController extends Controller
                         'total' => $r((float) $y->principal + (float) $y->interest)])->values()->all();
                 break;
             default:
-                abort(404, 'Unknown dashboard amount.');
+                // receivable_2027 → the unpaid dues that fall due in that year (from the year cards of Total Receivable)
+                if (!preg_match('/^receivable_(\d{4})$/', $key, $mm)) abort(404, 'Unknown dashboard amount.');
+                $yr = (int) $mm[1];
+                $title = "{$yr} Receivable";
+                $open = fn () => DB::table('t_lending_loan_schedule as S')->join('t_lending_loan as L', 'L.id', '=', 'S.loan_id')
+                    ->whereIn('L.status', self::LENDING_LIVE)->where('S.status', '<>', 'paid')->whereYear('S.due_date', $yr);
+                $P = 'S.principal_due - GREATEST(0, S.amount_paid - S.interest_due)';
+                $I = 'GREATEST(0, S.interest_due - S.amount_paid)';
+                // the months of the year: Jan … Dec (only months with dues) → shown as the sum at the top
+                $formula = [];
+                foreach ($open()->groupByRaw('MONTH(S.due_date)')->orderByRaw('MONTH(S.due_date)')
+                    ->selectRaw("MONTH(S.due_date) AS m, COUNT(*) AS n, SUM({$P}) AS p, SUM({$I}) AS i")->get() as $k => $mo) {
+                    $formula[] = [CarbonImmutable::create($yr, (int) $mo->m, 1)->format('M Y') . " · {$mo->n} due(s) · principal " . number_format((float) $mo->p, 2) . ' · interest ' . number_format((float) $mo->i, 2),
+                        null, (float) $mo->p + (float) $mo->i, '+'];
+                }
+                $rows = $open()->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+                    ->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
+                    ->selectRaw("L.reference_no, M.name, L.date_released, COUNT(*) AS dues, MIN(S.due_date) AS first_due, MAX(S.due_date) AS last_due,
+                                 SUM({$P}) + SUM({$I}) AS amount, SUM({$P}) AS principal, SUM({$I}) AS interest")
+                    ->orderByDesc('amount')->get();
+                $cols = [...$loanCols, ['dues', "Dues in {$yr}", 'int'], ['first_due', 'First due', 'date'], ['last_due', 'Last due', 'date'],
+                    ['amount', 'Receivable', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
+                $sum = 'amount';
         }
 
         $rows = collect($rows)->map(fn ($x) => (array) $x)->values();
