@@ -693,6 +693,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/lending/payments/{id}', [HR::class, 'updateLoanPayment']);
     Route::get('/lending/dashboard/detail/{key}', [HR::class, 'lendingDashboardDetail']);
     Route::get('/lending/collections', [HR::class, 'lendingCollections']);
+    Route::delete('/lending/payments/{id}', [HR::class, 'deleteLoanPayment'])->whereNumber('id');
 
     // ---------- My profile (the logged-in staff) → ProfileController ----------
     // add at the top of routes/api.php:  use App\Http\Controllers\Api\ProfileController;
