@@ -1663,9 +1663,10 @@ class HRManagmentController extends Controller
                 $rows = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
                     ->whereIn('L.status', self::LENDING_LIVE)->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
                     ->selectRaw('L.reference_no, M.name, L.date_released, COUNT(*) AS payments, MAX(P.payment_date) AS last_paid,
-                                 SUM(P.amount) AS amount, SUM(P.principal_paid) AS principal, SUM(P.amount) - SUM(P.principal_paid) AS interest')
+                                 SUM(P.amount) AS amount, SUM(P.principal_paid) AS principal,
+                                 SUM(P.amount) - SUM(P.principal_paid) - SUM(COALESCE(P.penalty_paid, 0)) AS interest, SUM(COALESCE(P.penalty_paid, 0)) AS penalty')
                     ->orderByDesc($key === 'total_collected' ? 'amount' : 'principal')->get();
-                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['last_paid', 'Last paid', 'date'], ['amount', 'Collected', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']];
+                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['last_paid', 'Last paid', 'date'], ['amount', 'Collected', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money'], ['penalty', 'Penalty', 'money']];
                 $sum = $key === 'total_collected' ? 'amount' : 'principal';
                 break;
             case 'net_profit':
@@ -2253,24 +2254,27 @@ class HRManagmentController extends Controller
         $to = $request->query('to');
         $q = trim((string) $request->query('q', ''));
         $split = "(P.principal_paid = 0 AND P.interest_paid = 0 AND P.amount > 0)";
-        $int = "CASE WHEN {$split} THEN LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.interest_paid END";
+        // same split as the Ledger: interest = amount − principal − penalty (penalty → 4100 Penalty Income)
+        $pen = "CASE WHEN {$split} THEN 0 ELSE COALESCE(P.penalty_paid, 0) END";
+        $int = "CASE WHEN {$split} THEN LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0) END";
         $prin = "CASE WHEN {$split} THEN P.amount - LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.principal_paid END";
         $base = fn () => DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
             ->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')
+            ->whereIn('L.status', self::LENDING_LIVE)                                     // same loans as the Ledger and the dashboard
             ->when($from, fn ($w) => $w->whereDate('P.payment_date', '>=', $from))
             ->when($to, fn ($w) => $w->whereDate('P.payment_date', '<=', $to))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('L.reference_no', 'like', "%{$q}%")->orWhere('M.name', 'like', "%{$q}%")
                 ->orWhere('M.code', 'like', "%{$q}%")->orWhere('P.or_number', 'like', "%{$q}%")));
         $query = $base()->selectRaw("P.id, P.loan_id, P.payment_date AS date, P.or_number AS ar_no, L.reference_no AS loan_no, M.name, S.due_no AS payment_no,
-                ROUND({$prin}, 2) AS principal, ROUND({$int}, 2) AS interest, ROUND(P.amount, 2) AS amount, P.source");
+                ROUND({$prin}, 2) AS principal, ROUND({$int}, 2) AS interest, ROUND({$pen}, 2) AS penalty, ROUND(P.amount, 2) AS amount, P.source");
         $sorts = ['date' => 'P.payment_date', 'ar_no' => 'P.or_number', 'loan_no' => 'L.reference_no', 'name' => 'M.name', 'payment_no' => 'S.due_no',
-            'principal' => 'principal', 'interest' => 'interest', 'amount' => 'P.amount'];
+            'principal' => 'principal', 'interest' => 'interest', 'penalty' => 'penalty', 'amount' => 'P.amount'];
         $sort = (string) $request->query('sort', '');
         $dir = strtolower((string) $request->query('dir')) === 'desc' ? 'desc' : 'asc';
         isset($sorts[$sort]) ? $query->orderBy($sorts[$sort], $dir) : $query->orderBy('P.payment_date');
         $query->orderBy('P.id');
-        $t = $base()->selectRaw("COUNT(*) AS payments, COALESCE(SUM({$prin}),0) AS principal, COALESCE(SUM({$int}),0) AS interest, COALESCE(SUM(P.amount),0) AS amount")->first();
-        $totals = ['payments' => (int) $t->payments, 'principal' => round((float) $t->principal, 2), 'interest' => round((float) $t->interest, 2), 'amount' => round((float) $t->amount, 2)];
+        $t = $base()->selectRaw("COUNT(*) AS payments, COALESCE(SUM({$prin}),0) AS principal, COALESCE(SUM({$int}),0) AS interest, COALESCE(SUM({$pen}),0) AS penalty, COALESCE(SUM(P.amount),0) AS amount")->first();
+        $totals = ['payments' => (int) $t->payments, 'principal' => round((float) $t->principal, 2), 'interest' => round((float) $t->interest, 2), 'penalty' => round((float) $t->penalty, 2), 'amount' => round((float) $t->amount, 2)];
         if ($request->boolean('all')) return response()->json(['rows' => $query->get(), 'totals' => $totals]);
         return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
     }

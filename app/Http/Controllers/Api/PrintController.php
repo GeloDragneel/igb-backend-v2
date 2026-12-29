@@ -4442,23 +4442,26 @@ private ?string $poLogoTmp = null;
                 ->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
                 ->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
                 ->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')
+                ->whereIn('L.status', ['released', 'paid'])
                 ->when($from, fn ($w) => $w->whereDate('P.payment_date', '>=', $from))
                 ->when($to, fn ($w) => $w->whereDate('P.payment_date', '<=', $to))
                 ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('L.reference_no', 'like', "%{$q}%")->orWhere('M.name', 'like', "%{$q}%")
                     ->orWhere('M.code', 'like', "%{$q}%")->orWhere('P.or_number', 'like', "%{$q}%")))
                 ->orderBy('P.payment_date')->orderBy('P.id')
-                ->get(['P.payment_date', 'P.or_number', 'P.amount', 'P.principal_paid', 'P.interest_paid', 'L.reference_no', 'M.name', 'S.due_no', 'S.interest_due']);
+                ->get(['P.payment_date', 'P.or_number', 'P.amount', 'P.principal_paid', 'P.interest_paid', 'P.penalty_paid', 'L.reference_no', 'M.name', 'S.due_no', 'S.interest_due']);
             $rows = [];
             foreach ($pays as $i => $p) {
                 $amt = round((float) $p->amount, 2);
                 $prin = round((float) $p->principal_paid, 2);
-                $int = round((float) $p->interest_paid, 2);
-                if ($prin == 0.0 && $int == 0.0 && $amt > 0) {
+                $pen = round((float) ($p->penalty_paid ?? 0), 2);
+                $int = round($amt - $prin - $pen, 2);                                   // same as the Ledger: the rest after principal and penalty
+                if ($prin == 0.0 && (float) $p->interest_paid == 0.0 && $amt > 0) {
                     $int = round(min($amt, (float) ($p->interest_due ?? 0)), 2);
                     $prin = round($amt - $int, 2);
+                    $pen = 0.0;
                 }
                 $rows[] = ['no' => (string) ($i + 1), 'date' => $p->payment_date, 'ar_no' => (string) ($p->or_number ?? ''), 'loan_no' => $p->reference_no,
-                    'name' => $p->name, 'payment_no' => $p->due_no !== null ? (string) $p->due_no : '', 'principal' => $prin, 'interest' => $int, 'amount' => $amt];
+                    'name' => $p->name, 'payment_no' => $p->due_no !== null ? (string) $p->due_no : '', 'principal' => $prin, 'interest' => $int, 'penalty' => $pen, 'amount' => $amt];
             }
             $fmt = fn ($v) => \Carbon\Carbon::parse($v)->format('M d, Y');
             $period = ($request->query('from') ? $fmt($request->query('from')) : 'Start') . ' – ' . ($request->query('to') ? $fmt($request->query('to')) : 'today');
@@ -4467,7 +4470,7 @@ private ?string $poLogoTmp = null;
                     ['key' => 'no', 'label' => 'No', 'type' => 'text'], ['key' => 'date', 'label' => 'Date', 'type' => 'date'], ['key' => 'ar_no', 'label' => 'AR No', 'type' => 'text'],
                     ['key' => 'loan_no', 'label' => 'Loan No.', 'type' => 'text'], ['key' => 'name', 'label' => 'Name', 'type' => 'text'],
                     ['key' => 'payment_no', 'label' => 'Payment #', 'type' => 'text'], ['key' => 'principal', 'label' => 'Principal', 'type' => 'money'],
-                    ['key' => 'interest', 'label' => 'Interest', 'type' => 'money'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money'],
+                    ['key' => 'interest', 'label' => 'Interest', 'type' => 'money'], ['key' => 'penalty', 'label' => 'Penalty', 'type' => 'money'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money'],
                 ]];
             $base = 'COLLECTION-' . ($request->query('from') ?: 'start') . '-' . ($request->query('to') ?: 'today');
             return $this->lendingSend($this->lendingDashSheet($x, $rows, null), $base, $format);
