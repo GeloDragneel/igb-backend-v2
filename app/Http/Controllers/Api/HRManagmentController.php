@@ -2732,7 +2732,8 @@ class HRManagmentController extends Controller
             if ($loan->status !== 'released') throw new \RuntimeException('Only a released loan can be paid.');
             $s = \App\Models\LendingLoanSchedule::query()->lockForUpdate()->where('loan_id', $loanId)->findOrFail($scheduleId);
             if ($s->status === 'paid') throw new \RuntimeException("Due #{$s->due_no} is already paid.");
-            $penOwed = max(0, round((float) $s->penalty - (float) \App\Models\LendingLoanPayment::query()->where('schedule_id', $s->id)->sum('penalty_paid'), 2));
+            $penOwed = LendingCalculator::chargesPenalty($loan)                                       // employee borrower: no penalty
+                ? max(0, round((float) $s->penalty - (float) \App\Models\LendingLoanPayment::query()->where('schedule_id', $s->id)->sum('penalty_paid'), 2)) : 0.0;
             $dueOwed = max(0, round((float) $s->amount_due - (float) $s->amount_paid, 2));
             if ($amount > $penOwed + $dueOwed + 0.004) throw new \RuntimeException('More than what is left on due #' . $s->due_no . ' (' . number_format($penOwed + $dueOwed, 2) . ').');
             $penPaid = min($amount, $penOwed);

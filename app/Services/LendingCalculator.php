@@ -339,9 +339,17 @@ class LendingCalculator
         });
     }
 
-    /** add the penalty of every overdue due up to a date (saved on the schedule) */
+    /** penalty is charged to OUTSIDE borrowers only · an employee borrower never pays a penalty */
+    public static function chargesPenalty(LendingLoan $loan): bool
+    {
+        $type = $loan->member?->member_type;
+        return $type ? $type !== 'employee' : !$loan->employee_id;
+    }
+
+    /** add the penalty of every overdue due up to a date (saved on the schedule) · outsiders only */
     public function applyPenalties(LendingLoan $loan, $asOf): float
     {
+        if (!self::chargesPenalty($loan)) return 0.0;
         $rate = (float) $loan->penalty_rate_per_day;
         if ($rate <= 0) return 0.0;
         $asOf = self::date($asOf);
@@ -374,7 +382,7 @@ class LendingCalculator
             $rows = [];
             foreach ($loan->schedules()->where('status', '!=', 'paid')->orderBy('due_no')->get() as $s) {
                 if ($left <= 0) break;
-                $penaltyOwed = round((float) $s->penalty - $this->penaltyPaid($s), 2);
+                $penaltyOwed = self::chargesPenalty($loan) ? round((float) $s->penalty - $this->penaltyPaid($s), 2) : 0.0;   // employee: no penalty
                 $penaltyPaid = min($left, max(0, $penaltyOwed));
                 $left = round($left - $penaltyPaid, 2);
                 $dueOwed = round((float) $s->amount_due - (float) $s->amount_paid, 2);
@@ -469,7 +477,7 @@ class LendingCalculator
             $this->applyPenalties($loan, $periodTo);
             $due = 0.0;
             foreach ($loan->schedules()->where('status', '!=', 'paid')->where('due_date', '<=', self::date($periodTo)->toDateString())->get() as $s) {
-                $due += (float) $s->amount_due - (float) $s->amount_paid + (float) $s->penalty - $this->penaltyPaid($s);
+                $due += (float) $s->amount_due - (float) $s->amount_paid + (self::chargesPenalty($loan) ? (float) $s->penalty - $this->penaltyPaid($s) : 0.0);
             }
             if ($due > 0.004) $out[] = ['loan' => $loan, 'amount' => round($due, 2)];
         }
