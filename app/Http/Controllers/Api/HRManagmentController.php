@@ -1548,7 +1548,7 @@ class HRManagmentController extends Controller
        capital        = total investment + net profit
        cash balance   = total investment + total collected − total lent − withdrawal
        total lent     = principal of every released / paid loan
-       collected      = dues marked paid (amount · principal part) · net profit = interest of the paid dues
+       collected      = every payment received · net profit = interest collected (amount − principal − penalty)
        receivable     = dues not paid yet (amount · outstanding principal · future interest)
        overdue        = unpaid dues before today · due today = unpaid dues of today */
     public function lendingDashboard()
@@ -1580,13 +1580,13 @@ class HRManagmentController extends Controller
 
         // cash received = every payment recorded (manual + payroll, partial ones too), not only the dues fully paid
         $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
-            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal')->first();
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)),0) AS interest')->first();
         $received = (float) $pay->amount;
 
         $r = fn ($v) => round((float) $v, 2);
         return response()->json([
             'as_of'               => $today,
-            'capital'             => $r($invested + $paid->interest),
+            'capital'             => $r($invested + $pay->interest),
             'total_investment'    => $r($invested),
             // 'cash_balance'        => $r($invested + $paid->amount - $lent - $withdrawn),
             'cash_balance'        => $r($invested + $received - $lent - $withdrawn),
@@ -1596,7 +1596,7 @@ class HRManagmentController extends Controller
             // 'collected_principal' => $r($paid->principal),
             'total_collected'     => $r($received),          // every payment received (t_lending_loan_payment), not amount_due
             'collected_principal' => $r($pay->principal),
-            'net_profit'          => $r($paid->interest),
+            'net_profit'          => $r($pay->interest),           // interest COLLECTED (partial payments too) = Collection / Ledger 4000
             'total_receivable'    => $r($open->amount),
             'outstanding_principal' => $r($open->principal),
             'future_interest'     => $r($open->interest),
@@ -1625,7 +1625,7 @@ class HRManagmentController extends Controller
         switch ($key) {
             case 'capital':
                 $title = 'Capital';
-                $formula = [['Total Investment', 'total_investment', $f['invested'], '+'], ['Net Profit (interest of the paid dues)', 'net_profit', $f['profit'], '+']];
+                $formula = [['Total Investment', 'total_investment', $f['invested'], '+'], ['Net Profit (interest collected)', 'net_profit', $f['profit'], '+']];
                 [$cols, $rows, $sum] = [[...$invCols, ['total_invested', 'Invested', 'money'], ['status', 'Status']],
                     $inv()->orderByDesc('I.total_invested')->get(['I.reference_no', 'M.name', 'I.date_invested', 'I.total_invested', 'I.status']), 'total_invested'];
                 break;
@@ -1672,9 +1672,13 @@ class HRManagmentController extends Controller
             case 'net_profit':
                 $title = 'Net Profit';
                 $formula = [];
-                $rows = $loan()->join(DB::raw(sprintf($sched, "= 'paid'")), 'X.loan_id', '=', 'L.id')
-                    ->selectRaw('L.reference_no, M.name, L.date_released, X.n AS dues, X.amount, X.interest')->orderByDesc('X.interest')->get();
-                $cols = [...$loanCols, ['dues', 'Paid dues', 'int'], ['amount', 'Paid dues amount', 'money'], ['interest', 'Interest (profit)', 'money']];
+                // interest COLLECTED per loan, from the payments (partial ones too) · same as Collection and Ledger 4000
+                $rows = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
+                    ->whereIn('L.status', self::LENDING_LIVE)->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
+                    ->selectRaw('L.reference_no, M.name, L.date_released, COUNT(*) AS payments, SUM(P.amount) AS amount,
+                                 SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)) AS interest')
+                    ->orderByDesc('interest')->get();
+                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['amount', 'Collected', 'money'], ['interest', 'Interest (profit)', 'money']];
                 $sum = 'interest';
                 break;
             case 'total_receivable':
@@ -1722,9 +1726,10 @@ class HRManagmentController extends Controller
             // a partly paid due: what was paid comes off its interest first, then its principal
             //   → Outstanding Principal + Future Interest = Total Receivable
         $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
-            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal')->first();
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)),0) AS interest')->first();
         return [
-            'invested' => $invested, 'withdrawn' => $withdrawn, 'lent' => $lent, 'profit' => (float) $paid->interest,
+            // net profit = interest COLLECTED (every payment, partial too) · same as Collection and Ledger 4000 · penalty not included
+            'invested' => $invested, 'withdrawn' => $withdrawn, 'lent' => $lent, 'profit' => (float) $pay->interest,
             'received' => (float) $pay->amount, 'received_principal' => (float) $pay->principal,
             'open_amount' => (float) $open->amount, 'open_principal' => (float) $open->principal, 'open_interest' => (float) $open->interest,
         ];
