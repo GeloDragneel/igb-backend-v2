@@ -2191,9 +2191,10 @@ class HRManagmentController extends Controller
             $amt = round((float) $p->amount, 2);
             $prin = round((float) $p->principal_paid, 2);
             $pen = round((float) $p->penalty_paid, 2);
-            $int = round($amt - $prin - $pen, 2);                                  // the rest of the payment = interest (always balances)
+            $int = round($amt - $prin, 2);                                         // the rest of the due payment = interest
+            // the penalty is paid ON TOP of the due (not inside P.amount): cash = due + penalty · the penalty counts as interest
             $desc = "Payment {$p->reference_no}" . ($p->due_no ? " · due #{$p->due_no}" : '') . " · {$p->name}" . ($p->or_number ? " · OR {$p->or_number}" : '') . ($p->source === 'payroll' ? ' · payroll' : '');
-            $add($p->payment_date, $p->reference_no, $p->name, 'Loan payment', $desc, [['1000', $amt, 0], ['1100', 0, $prin], ['4000', 0, round($int + $pen, 2)]], "2-{$p->id}");
+            $add($p->payment_date, $p->reference_no, $p->name, 'Loan payment', $desc, [['1000', round($amt + $pen, 2), 0], ['1100', 0, $prin], ['4000', 0, round($int + $pen, 2)]], "2-{$p->id}");
         }
         // investments
         $map = [
