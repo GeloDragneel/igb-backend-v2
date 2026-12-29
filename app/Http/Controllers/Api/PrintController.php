@@ -4089,7 +4089,12 @@ private ?string $poLogoTmp = null;
             throw $e;
         } catch (\Throwable $e) {
             report($e);
-            return response()->json(['message' => 'Lending print failed: ' . $e->getMessage()], 422);
+            // where it broke: the throwing file:line + the first app/ frame (so the cause can be fixed straight away)
+            $where = basename($e->getFile()) . ':' . $e->getLine();
+            foreach ($e->getTrace() as $t) {
+                if (!empty($t['file']) && str_contains(str_replace('\\', '/', $t['file']), '/app/')) { $where .= ' ← ' . basename($t['file']) . ':' . ($t['line'] ?? '?'); break; }
+            }
+            return response()->json(['message' => 'Lending print failed: ' . $e->getMessage() . ' · at ' . $where], 422);
         }
     }
 
@@ -4141,7 +4146,7 @@ private ?string $poLogoTmp = null;
                 $r++;
             }
             $amtCol = 'C';
-            $sh->setCellValue("A{$r}", '=  ' . ($x['title_total'] ?? $x['title']));
+            $sh->setCellValueExplicit("A{$r}", '=  ' . ($x['title_total'] ?? $x['title']), DataType::TYPE_STRING);   // text, not an Excel formula
             $sh->mergeCells("A{$r}:B{$r}");
             $sh->setCellValueExplicit("{$amtCol}{$r}", round($result, 2), DataType::TYPE_NUMERIC);
             $sh->getStyle("A{$r}:{$amtCol}{$r}")->getFont()->setBold(true);
