@@ -346,6 +346,21 @@ class PayrollCalculator
             $line('earning', 'ALLOW', 'Allowance', $allowance);
         }
 
+        // PO (HR → PO): ALLOWANCE → added to the pay · UTANG → deducted (below)
+        //   every PO dated up to this cut-off that no approved payroll has taken yet · unticked on the payslip → waits for the next payroll
+        $poUtang = 0.0;
+        $skipRow = \Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'skip_po_ids')
+            ? DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $e->id)->first() : null;
+        $skipPo = array_map('intval', (array) json_decode($skipRow->skip_po_ids ?? '[]', true));
+        $skipIns = array_map('intval', (array) json_decode($skipRow->skip_insurance_ids ?? '[]', true));
+        foreach ($this->poDues($run, $e->id) as $po) {
+            if (in_array($po['id'], $skipPo, true)) continue;
+            if ($po['type'] === 'allowance') { $allowance += $po['amount']; $line('earning', 'PO_ALW', "{$po['label']} (allowance)", $po['amount'], null, null, 'employee_po', $po['id']); }
+            else { $poUtang += $po['amount']; $line('deduction', 'PO_UTANG', "{$po['label']} (utang)", $po['amount'], null, null, 'employee_po', $po['id']); }
+        }
+        $allowance = round($allowance, 2);
+        $poUtang = round($poUtang, 2);
+
         $gross = round($basic + $leavePay + $holidayPay + $otPay + $ndPay + $allowance - $absentDeduction - $lateDeduction, 2);
 
         // contributions: SSS / PhilHealth bracket of this cut-off's GROSS PAY (Pag-IBIG: monthly rate)
@@ -418,7 +433,19 @@ class PayrollCalculator
         }
         $loanTotal = round($loanTotal, 2);
 
-        $deductions = round($eeContrib + $tax + $loanTotal, 2);
+        // INSURANCE (HR → Insurance): the month's amount while start month ≤ this month ≤ start + term − 1,
+        //   at its cut-off (none = every cut-off, split) · dividend half → employee half deducted, company half as employer share
+        //   unticked on the payslip → not deducted in this payroll
+        $insEe = 0.0;
+        foreach ($this->insuranceDues($run, $e->id) as $ins) {
+            if (in_array($ins['id'], $skipIns, true)) continue;
+            $insEe += $ins['ee'];
+            $line('deduction', 'INSURANCE', $ins['label'], $ins['ee'], null, null, 'employee_insurance', $ins['id']);
+            if ($ins['co'] > 0) $line('employer', 'INSURANCE_CO', "{$ins['description']} (company half)", $ins['co'], null, null, 'employee_insurance', $ins['id']);
+        }
+        $insEe = round($insEe, 2);
+
+        $deductions = round($eeContrib + $tax + $loanTotal + $poUtang + $insEe, 2);
         $bank = EmployeeBank::query()->where('employee_id', $e->id)->where('is_active', true)->orderByDesc('is_default')->first();
 
         $item = PayrollItem::query()->firstOrNew(['payroll_run_id' => $run->id, 'employee_id' => $e->id]);
@@ -453,6 +480,83 @@ class PayrollCalculator
     }
 
     /** approve: post the loan deductions as payments, lock attendance / OT to this run */
+    /** PO of this employee for this payroll: dated up to the cut-off end, not taken by another approved payroll yet. */
+    public function poDues(PayrollRun $run, int $employeeId): array
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('t_employee_po')) return [];
+        $to = CarbonImmutable::parse($run->period_to, self::TZ)->toDateString();
+        $taken = DB::table('t_payroll_item_line as L')
+            ->join('t_payroll_item as I', 'I.id', '=', 'L.payroll_item_id')
+            ->join('t_payroll_run as R', 'R.id', '=', 'I.payroll_run_id')
+            ->where('L.reference_type', 'employee_po')->where('I.employee_id', $employeeId)
+            ->where('R.id', '<>', $run->id)->whereIn('R.status', ['approved', 'released'])
+            ->pluck('L.reference_id')->map(fn ($v) => (int) $v)->all();
+        $out = [];
+        foreach (DB::table('t_employee_po')->where('employee_id', $employeeId)->where('po_date', '<=', $to)->orderBy('po_date')->orderBy('id')->get() as $po) {
+            if (in_array((int) $po->id, $taken, true)) continue;
+            $out[] = ['id' => (int) $po->id, 'type' => $po->type, 'amount' => round((float) $po->amount, 2), 'date' => $po->po_date,
+                'label' => 'PO ' . CarbonImmutable::parse($po->po_date)->format('M d') . ($po->remarks ? " · {$po->remarks}" : '')];
+        }
+        return $out;
+    }
+
+    /** One month of an insurance: AMOUNT is the whole-term total → a month = amount ÷ term (the last month takes the centavo rest)
+     *  · dividend half → the employee pays half of the month, the company the other half.  $k = 0 for the first month. */
+    public static function insuranceMonth(object $ins, int $k): array
+    {
+        $term = max(1, (int) $ins->term_months);
+        $eeAll = $ins->dividend === 'half' ? round((float) $ins->amount / 2, 2) : round((float) $ins->amount, 2);
+        $coAll = round((float) $ins->amount - $eeAll, 2);
+        $part = fn (float $all) => $k >= $term - 1 ? round($all - round($all / $term, 2) * ($term - 1), 2) : round($all / $term, 2);
+        $ee = $part($eeAll);
+        $co = $part($coAll);
+        return ['total' => round($ee + $co, 2), 'ee' => $ee, 'co' => $co];
+    }
+
+    /** Insurance of this employee due in this payroll (its month, its cut-off), less what the month already has paid
+     *  (manual payments in HR → Insurance + approved payrolls) · a month paid in full is not deducted again. */
+    public function insuranceDues(PayrollRun $run, int $employeeId): array
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('t_employee_insurance')) return [];
+        $to = CarbonImmutable::parse($run->period_to, self::TZ)->toDateString();
+        $perMonth = $run->frequency === 'semi_monthly' ? 2 : ($run->frequency === 'weekly' ? 52 / 12 : 1);
+        $month = CarbonImmutable::parse($to)->startOfMonth();
+        $out = [];
+        foreach (DB::table('t_employee_insurance')->where('employee_id', $employeeId)->where('is_active', 1)->orderBy('id')->get() as $ins) {
+            $start = CarbonImmutable::parse($ins->start_date)->startOfMonth();
+            $end = $start->addMonths(max(1, (int) $ins->term_months) - 1);
+            if ($month->lessThan($start) || $month->greaterThan($end)) continue;
+            if ($ins->cutoff_id && (int) $ins->cutoff_id !== (int) $run->cutoff_id) continue;      // deducted in another cut-off
+            $half = $ins->dividend === 'half';
+            $monthEe = self::insuranceMonth($ins, $start->diffInMonths($month))['ee'];
+            $paid = $this->insurancePaid((int) $ins->id, $month->format('Y-m'), $run->id);
+            $left = round($monthEe - $paid['manual'] - $paid['payroll'], 2);
+            if ($left <= 0) continue;                                                              // this month is already paid
+            $ee = min(round($monthEe / ($ins->cutoff_id ? 1 : $perMonth), 2), $left);
+            $n = $start->diffInMonths($month) + 1;
+            $out[] = ['id' => (int) $ins->id, 'description' => $ins->description, 'ee' => $ee, 'co' => $half ? $ee : 0.0, 'month' => $month->format('Y-m'),
+                'label' => "{$ins->description} ({$n}/{$ins->term_months})" . ($half ? ' · half' : '')];
+        }
+        return $out;
+    }
+
+    /** employee share paid for one insurance month: manual (HR → Insurance) and approved payrolls (other than $exceptRun) */
+    public function insurancePaid(int $insuranceId, string $ym, ?int $exceptRun = null): array
+    {
+        $from = CarbonImmutable::parse("{$ym}-01")->toDateString();
+        $to = CarbonImmutable::parse("{$ym}-01")->endOfMonth()->toDateString();
+        $manual = \Illuminate\Support\Facades\Schema::hasTable('t_employee_insurance_payment')
+            ? (float) DB::table('t_employee_insurance_payment')->where('insurance_id', $insuranceId)->where('month', $from)->sum('amount') : 0.0;
+        $payroll = (float) DB::table('t_payroll_item_line as L')
+            ->join('t_payroll_item as I', 'I.id', '=', 'L.payroll_item_id')
+            ->join('t_payroll_run as R', 'R.id', '=', 'I.payroll_run_id')
+            ->where('L.reference_type', 'employee_insurance')->where('L.reference_id', $insuranceId)->where('L.code', 'INSURANCE')
+            ->whereIn('R.status', ['approved', 'released'])->whereBetween('R.period_to', [$from, $to])
+            ->when($exceptRun, fn ($q) => $q->where('R.id', '<>', $exceptRun))
+            ->sum('L.amount');
+        return ['manual' => round($manual, 2), 'payroll' => round($payroll, 2)];
+    }
+
     public function approve(PayrollRun $run, ?int $by = null): PayrollRun
     {
         if ($run->status !== 'computed') throw new RuntimeException('Compute the payroll first.');

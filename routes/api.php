@@ -694,6 +694,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/lending/dashboard/detail/{key}', [HR::class, 'lendingDashboardDetail']);
     Route::get('/lending/collections', [HR::class, 'lendingCollections']);
     Route::delete('/lending/payments/{id}', [HR::class, 'deleteLoanPayment'])->whereNumber('id');
+    Route::get('/hr/po', [HR::class, 'poList']);
+    Route::post('/hr/po', [HR::class, 'poSave']);
+    Route::put('/hr/po/{id}', [HR::class, 'poSave'])->whereNumber('id');
+    Route::delete('/hr/po/{id}', [HR::class, 'poDelete'])->whereNumber('id');
+    Route::get('/hr/insurance', [HR::class, 'insuranceList']);
+    Route::post('/hr/insurance', [HR::class, 'insuranceSave']);
+    Route::put('/hr/insurance/{id}', [HR::class, 'insuranceSave'])->whereNumber('id');
+    Route::delete('/hr/insurance/{id}', [HR::class, 'insuranceDelete'])->whereNumber('id');
+    Route::get('/hr/insurance/{id}/schedule', [HR::class, 'insuranceSchedule'])->whereNumber('id');
+    Route::post('/hr/insurance/{id}/payments', [HR::class, 'insurancePay'])->whereNumber('id');
+    Route::delete('/hr/insurance/payments/{id}', [HR::class, 'insurancePaymentDelete'])->whereNumber('id');
 
     // ---------- My profile (the logged-in staff) → ProfileController ----------
     // add at the top of routes/api.php:  use App\Http\Controllers\Api\ProfileController;

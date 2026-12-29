@@ -95,6 +95,9 @@ class HRManagmentController extends Controller
             // bracket chosen on the payslip (null = automatic by the gross)
             'sss_bracket_id' => ['nullable', 'integer'], 'phic_bracket_id' => ['nullable', 'integer'], 'pagibig_ee' => ['nullable', 'numeric', 'min:0'],
             'skip_loan_ids' => ['nullable', 'array'], 'skip_loan_ids.*' => ['integer'],
+            // PO / insurance records not deducted in this payroll (PO waits for the next payroll)
+            'skip_po_ids' => ['nullable', 'array'], 'skip_po_ids.*' => ['integer'],
+            'skip_insurance_ids' => ['nullable', 'array'], 'skip_insurance_ids.*' => ['integer'],
             'remarks' => ['nullable', 'string', 'max:255'],
         ]);
         $run = PayrollRun::findOrFail($id);
@@ -105,7 +108,9 @@ class HRManagmentController extends Controller
             'pagibig_ee' => isset($d['pagibig_ee']) && $d['pagibig_ee'] !== '' ? round((float) $d['pagibig_ee'], 2) : null];
         $hasPick = count(array_filter($pick, fn ($v) => $v !== null)) > 0;
         $loanIds = array_values(array_unique(array_map('intval', $d['skip_loan_ids'] ?? [])));
-        if (in_array(true, $flags, true) || $loanIds || $skipTax || $hasPick) {
+        $poIds = array_values(array_unique(array_map('intval', $d['skip_po_ids'] ?? [])));
+        $insIds = array_values(array_unique(array_map('intval', $d['skip_insurance_ids'] ?? [])));
+        if (in_array(true, $flags, true) || $loanIds || $skipTax || $hasPick || $poIds || $insIds) {
             PayrollExclusion::updateOrCreate(['payroll_run_id' => $run->id, 'employee_id' => $d['employee_id']], $flags + [
                 'skip_loan_ids' => $loanIds ?: null, 'remarks' => $d['remarks'] ?? null, 'created_by' => $this->me($request),
             ]);
@@ -115,6 +120,11 @@ class HRManagmentController extends Controller
             }
             if (\Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'sss_bracket_id')) {
                 DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->update($pick);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('t_payroll_exclusion', 'skip_po_ids')) {
+                DB::table('t_payroll_exclusion')->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->update([
+                    'skip_po_ids' => $poIds ? json_encode($poIds) : null, 'skip_insurance_ids' => $insIds ? json_encode($insIds) : null,
+                ]);
             }
         } else {
             PayrollExclusion::query()->where('payroll_run_id', $run->id)->where('employee_id', $d['employee_id'])->delete();
@@ -1439,7 +1449,10 @@ class HRManagmentController extends Controller
         foreach (['sss_share' => 'SSS', 'philhealth_share' => 'PHILHEALTH', 'pagibig_share' => 'PAGIBIG'] as $key => $type) {
             $amounts[$key] = round((float) ($c[$type]['ee'] ?? 0) * $item->run->shareOf($type), 2);
         }
-        return response()->json($item->toArray() + ['loan_dues' => $dues, 'benefit_amounts' => $amounts]);
+        // PO and insurance of this payroll (one checkbox each on the payslip), including the ones skipped
+        $poDues = $this->payrollCalc->poDues($item->run, $item->employee_id);
+        $insDues = $this->payrollCalc->insuranceDues($item->run, $item->employee_id);
+        return response()->json($item->toArray() + ['loan_dues' => $dues, 'benefit_amounts' => $amounts, 'po_dues' => $poDues, 'insurance_dues' => $insDues]);
     }
 
     /* POST /hr/payroll/{id}/compute   { employee_ids? } */
@@ -2260,6 +2273,181 @@ class HRManagmentController extends Controller
         $totals = ['payments' => (int) $t->payments, 'principal' => round((float) $t->principal, 2), 'interest' => round((float) $t->interest, 2), 'amount' => round((float) $t->amount, 2)];
         if ($request->boolean('all')) return response()->json(['rows' => $query->get(), 'totals' => $totals]);
         return response()->json($this->pageOf($request, $query) + ['totals' => $totals]);
+    }
+
+    /* ================= HR → PO and Insurance (payroll deductions) =================
+       GET /hr/po?from=&to=&employee_id=&type=     POST /hr/po     PUT /hr/po/{id}     DELETE /hr/po/{id}
+       GET /hr/insurance?employee_id=&active=      POST /hr/insurance  PUT /hr/insurance/{id}  DELETE /hr/insurance/{id}
+       PO: allowance = added to the pay · utang = deducted · in the payroll whose period has its date
+       Insurance: amount a month, for term months from the start month, at the chosen cut-off (none = every cut-off, split)
+                  dividend half = the company pays half (employee half deducted) */
+    public function poList(Request $request)
+    {
+        $rows = DB::table('t_employee_po as P')->join('m_employee as E', 'E.id', '=', 'P.employee_id')
+            ->when($request->query('from'), fn ($q, $v) => $q->whereDate('P.po_date', '>=', $v))
+            ->when($request->query('to'), fn ($q, $v) => $q->whereDate('P.po_date', '<=', $v))
+            ->when($request->query('employee_id'), fn ($q, $v) => $q->where('P.employee_id', $v))
+            ->when($request->query('type'), fn ($q, $v) => $q->where('P.type', $v))
+            ->orderByDesc('P.po_date')->orderByDesc('P.id')
+            ->get(['P.*', 'E.last_name', 'E.first_name', 'E.company_caid']);
+        // the payroll it is in (period has its date) · approved = locked
+        foreach ($rows as $r) {
+            $run = $this->runOfDate($r->employee_id, $r->po_date);
+            $r->payroll = $run?->code;
+            $r->locked = $run && in_array($run->status, ['approved', 'released'], true);
+        }
+        return response()->json($rows);
+    }
+
+    public function poSave(Request $request, ?int $id = null)
+    {
+        $d = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:m_employee,id'], 'po_date' => ['required', 'date'],
+            'type' => ['required', 'in:allowance,utang'], 'amount' => ['required', 'numeric', 'min:0.01'],
+            'remarks' => ['nullable', 'string', 'max:255'],
+        ]);
+        if ($id) {
+            $old = DB::table('t_employee_po')->find($id);
+            abort_unless($old, 404, 'PO not found.');
+            $this->poNotLocked($old->employee_id, $old->po_date);
+        }
+        $this->poNotLocked($d['employee_id'], $d['po_date']);
+        $row = $d + ['updated_at' => now()];
+        if ($id) DB::table('t_employee_po')->where('id', $id)->update($row);
+        else $id = DB::table('t_employee_po')->insertGetId($row + ['created_by' => $this->me($request), 'created_at' => now()]);
+        return response()->json(['message' => 'PO saved. Recompute the payroll of that cut-off.', 'id' => $id]);
+    }
+
+    public function poDelete(int $id)
+    {
+        $old = DB::table('t_employee_po')->find($id);
+        abort_unless($old, 404, 'PO not found.');
+        $this->poNotLocked($old->employee_id, $old->po_date);
+        DB::table('t_employee_po')->where('id', $id)->delete();
+        return response()->json(['message' => 'PO deleted. Recompute the payroll of that cut-off.']);
+    }
+
+    /** the payroll run of this employee whose period has the date (latest) */
+    private function runOfDate(int $employeeId, $date): ?PayrollRun
+    {
+        return PayrollRun::query()->whereDate('period_from', '<=', $date)->whereDate('period_to', '>=', $date)
+            ->whereHas('items', fn ($q) => $q->where('employee_id', $employeeId))->orderByDesc('id')->first()
+            ?? PayrollRun::query()->whereDate('period_from', '<=', $date)->whereDate('period_to', '>=', $date)->orderByDesc('id')->first();
+    }
+
+    private function poNotLocked(int $employeeId, $date): void
+    {
+        $run = $this->runOfDate($employeeId, $date);
+        if ($run && in_array($run->status, ['approved', 'released'], true)) {
+            abort(422, "That date is in payroll {$run->code}, which is already {$run->status}. Use a date of an open payroll.");
+        }
+    }
+
+    public function insuranceList(Request $request)
+    {
+        $rows = DB::table('t_employee_insurance as I')->join('m_employee as E', 'E.id', '=', 'I.employee_id')
+            ->leftJoin('m_payroll_cutoff as C', 'C.id', '=', 'I.cutoff_id')
+            ->when($request->query('employee_id'), fn ($q, $v) => $q->where('I.employee_id', $v))
+            ->when($request->query('active') !== null && $request->query('active') !== '', fn ($q) => $q->where('I.is_active', $request->boolean('active')))
+            ->orderBy('E.last_name')->orderByDesc('I.start_date')
+            ->get(['I.*', 'E.last_name', 'E.first_name', 'E.company_caid', 'C.code as cutoff_code', 'C.name as cutoff_name']);
+        $today = LendingCalculator::today();
+        foreach ($rows as $r) {
+            $start = CarbonImmutable::parse($r->start_date)->startOfMonth();
+            $r->end_month = $start->addMonths(max(1, (int) $r->term_months) - 1)->format('Y-m');
+            $done = $start->diffInMonths(CarbonImmutable::parse($today)->startOfMonth(), false) + 1;
+            $r->months_done = (int) max(0, min((int) $r->term_months, $done));
+            // amount = whole-term total · shares are a month (amount ÷ term)
+            $mo = \App\Services\PayrollCalculator::insuranceMonth($r, 0);
+            $r->monthly = $mo['total'];
+            $r->employee_share = $mo['ee'];
+            $r->company_share = $mo['co'];
+        }
+        return response()->json($rows);
+    }
+
+    public function insuranceSave(Request $request, ?int $id = null)
+    {
+        $d = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:m_employee,id'], 'description' => ['required', 'string', 'max:150'],
+            'amount' => ['required', 'numeric', 'min:0.01'], 'term_months' => ['required', 'integer', 'min:1', 'max:600'],
+            'start_date' => ['required', 'date'], 'dividend' => ['required', 'in:none,half'],
+            'cutoff_id' => ['nullable', 'integer'], 'is_active' => ['boolean'],
+        ]);
+        $row = $d + ['is_active' => $d['is_active'] ?? true, 'updated_at' => now()];
+        if ($id) DB::table('t_employee_insurance')->where('id', $id)->update($row);
+        else $id = DB::table('t_employee_insurance')->insertGetId($row + ['created_by' => $this->me($request), 'created_at' => now()]);
+        return response()->json(['message' => 'Insurance saved. Recompute the open payroll.', 'id' => $id]);
+    }
+
+    /* GET /hr/insurance/{id}/schedule   every month of the term: due (employee share), paid via payroll / manual, balance, status */
+    public function insuranceSchedule(int $id)
+    {
+        $ins = DB::table('t_employee_insurance')->where('id', $id)->first();
+        if (!$ins) abort(404, 'Insurance not found.');
+        $start = CarbonImmutable::parse($ins->start_date)->startOfMonth();
+        $now = CarbonImmutable::parse(LendingCalculator::today())->startOfMonth();
+        $pays = DB::table('t_employee_insurance_payment')->where('insurance_id', $id)->orderBy('paid_date')->orderBy('id')->get()->groupBy(fn ($p) => substr($p->month, 0, 7));
+        // payroll deductions of approved payrolls, by month (with the payroll code)
+        $runs = DB::table('t_payroll_item_line as L')
+            ->join('t_payroll_item as I', 'I.id', '=', 'L.payroll_item_id')
+            ->join('t_payroll_run as R', 'R.id', '=', 'I.payroll_run_id')
+            ->where('L.reference_type', 'employee_insurance')->where('L.reference_id', $id)->where('L.code', 'INSURANCE')
+            ->whereIn('R.status', ['approved', 'released'])
+            ->get(['L.amount', 'R.code', 'R.period_to', 'R.pay_date'])->groupBy(fn ($r) => substr((string) $r->period_to, 0, 7));
+        $months = [];
+        $tot = ['due' => 0, 'company' => 0, 'payroll' => 0, 'manual' => 0, 'balance' => 0];
+        for ($k = 0; $k < max(1, (int) $ins->term_months); $k++) {
+            $m = $start->addMonths($k);
+            $ym = $m->format('Y-m');
+            ['ee' => $due, 'co' => $co] = \App\Services\PayrollCalculator::insuranceMonth($ins, $k);
+            $byPayroll = round((float) ($runs[$ym] ?? collect())->sum('amount'), 2);
+            $manual = round((float) ($pays[$ym] ?? collect())->sum('amount'), 2);
+            $bal = round(max(0, $due - $byPayroll - $manual), 2);
+            $status = $bal <= 0 ? 'paid' : ($byPayroll + $manual > 0 ? 'partial' : ($m->greaterThan($now) ? 'upcoming' : 'unpaid'));
+            $months[] = ['no' => $k + 1, 'month' => $ym, 'due' => $due, 'company' => $co, 'payroll' => $byPayroll, 'manual' => $manual, 'balance' => $bal, 'status' => $status,
+                'payrolls' => ($runs[$ym] ?? collect())->map(fn ($r) => ['code' => $r->code, 'amount' => round((float) $r->amount, 2), 'pay_date' => $r->pay_date])->values(),
+                'payments' => ($pays[$ym] ?? collect())->map(fn ($p) => ['id' => $p->id, 'amount' => round((float) $p->amount, 2), 'paid_date' => $p->paid_date, 'or_number' => $p->or_number, 'remarks' => $p->remarks])->values()];
+            foreach (['due' => $due, 'company' => $co, 'payroll' => $byPayroll, 'manual' => $manual, 'balance' => $bal] as $key => $v) $tot[$key] = round($tot[$key] + $v, 2);
+        }
+        return response()->json(['months' => $months, 'totals' => $tot]);
+    }
+
+    /* POST /hr/insurance/{id}/payments   { month: "2026-12", amount, paid_date, or_number, remarks }  paid outside the payroll */
+    public function insurancePay(Request $request, int $id)
+    {
+        $d = $request->validate([
+            'month' => ['required', 'date_format:Y-m'], 'amount' => ['required', 'numeric', 'min:0.01'], 'paid_date' => ['required', 'date'],
+            'or_number' => ['nullable', 'string', 'max:50'], 'remarks' => ['nullable', 'string', 'max:255'],
+        ]);
+        $ins = DB::table('t_employee_insurance')->where('id', $id)->first();
+        if (!$ins) abort(404, 'Insurance not found.');
+        $start = CarbonImmutable::parse($ins->start_date)->startOfMonth();
+        $m = CarbonImmutable::parse("{$d['month']}-01");
+        if ($m->lessThan($start) || $m->greaterThan($start->addMonths(max(1, (int) $ins->term_months) - 1))) abort(422, 'That month is outside the term.');
+        $due = \App\Services\PayrollCalculator::insuranceMonth($ins, $start->diffInMonths($m))['ee'];
+        $paid = $this->payrollCalc->insurancePaid($id, $d['month']);
+        $left = round($due - $paid['manual'] - $paid['payroll'], 2);
+        if ($left <= 0) abort(422, 'That month is already paid.');
+        if ((float) $d['amount'] > $left + 0.005) abort(422, 'More than the balance of the month (' . number_format($left, 2) . ').');
+        DB::table('t_employee_insurance_payment')->insert([
+            'insurance_id' => $id, 'month' => $m->toDateString(), 'amount' => round((float) $d['amount'], 2), 'paid_date' => $d['paid_date'],
+            'or_number' => $d['or_number'] ?? null, 'remarks' => $d['remarks'] ?? null, 'created_by' => $this->me($request), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        return response()->json(['message' => 'Payment recorded. An open payroll of that month deducts only the balance after Recompute.']);
+    }
+
+    /* DELETE /hr/insurance/payments/{id}   a manual payment (payroll deductions are undone from the payroll) */
+    public function insurancePaymentDelete(int $id)
+    {
+        DB::table('t_employee_insurance_payment')->where('id', $id)->delete();
+        return response()->json(['message' => 'Payment deleted.']);
+    }
+
+    public function insuranceDelete(int $id)
+    {
+        DB::table('t_employee_insurance')->where('id', $id)->delete();
+        return response()->json(['message' => 'Insurance deleted. Approved payrolls keep what they deducted.']);
     }
 
     /** one page of a query: { rows, total, page, per_page } · per_page 10–100 */
