@@ -1548,7 +1548,7 @@ class HRManagmentController extends Controller
        capital        = total investment + net profit
        cash balance   = total investment + total collected − total lent − withdrawal
        total lent     = principal of every released / paid loan
-       collected      = every payment received · net profit = interest collected (amount − principal − penalty)
+       collected      = every payment received · net profit = interest collected (amount − principal; a penalty counts as interest)
        receivable     = dues not paid yet (amount · outstanding principal · future interest)
        overdue        = unpaid dues before today · due today = unpaid dues of today */
     public function lendingDashboard()
@@ -1580,7 +1580,7 @@ class HRManagmentController extends Controller
 
         // cash received = every payment recorded (manual + payroll, partial ones too), not only the dues fully paid
         $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
-            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)),0) AS interest')->first();
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid),0) AS interest')->first();
         $received = (float) $pay->amount;
 
         $r = fn ($v) => round((float) $v, 2);
@@ -1664,9 +1664,9 @@ class HRManagmentController extends Controller
                     ->whereIn('L.status', self::LENDING_LIVE)->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
                     ->selectRaw('L.reference_no, M.name, L.date_released, COUNT(*) AS payments, MAX(P.payment_date) AS last_paid,
                                  SUM(P.amount) AS amount, SUM(P.principal_paid) AS principal,
-                                 SUM(P.amount) - SUM(P.principal_paid) - SUM(COALESCE(P.penalty_paid, 0)) AS interest, SUM(COALESCE(P.penalty_paid, 0)) AS penalty')
+                                 SUM(P.amount) - SUM(P.principal_paid) AS interest')
                     ->orderByDesc($key === 'total_collected' ? 'amount' : 'principal')->get();
-                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['last_paid', 'Last paid', 'date'], ['amount', 'Collected', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money'], ['penalty', 'Penalty', 'money']];
+                $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['last_paid', 'Last paid', 'date'], ['amount', 'Collected', 'money'], ['principal', 'Principal', 'money'], ['interest', 'Interest', 'money']]; // , ['penalty', 'Penalty', 'money'] (no penalty income)
                 $sum = $key === 'total_collected' ? 'amount' : 'principal';
                 break;
             case 'net_profit':
@@ -1676,7 +1676,7 @@ class HRManagmentController extends Controller
                 $rows = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')
                     ->whereIn('L.status', self::LENDING_LIVE)->groupBy('L.id', 'L.reference_no', 'M.name', 'L.date_released')
                     ->selectRaw('L.reference_no, M.name, L.date_released, COUNT(*) AS payments, SUM(P.amount) AS amount,
-                                 SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)) AS interest')
+                                 SUM(P.amount - P.principal_paid) AS interest')
                     ->orderByDesc('interest')->get();
                 $cols = [...$loanCols, ['payments', 'Payments', 'int'], ['amount', 'Collected', 'money'], ['interest', 'Interest (profit)', 'money']];
                 $sum = 'interest';
@@ -1757,9 +1757,9 @@ class HRManagmentController extends Controller
             // a partly paid due: what was paid comes off its interest first, then its principal
             //   → Outstanding Principal + Future Interest = Total Receivable
         $pay = DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')->whereIn('L.status', $live)
-            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0)),0) AS interest')->first();
+            ->selectRaw('COALESCE(SUM(P.amount),0) AS amount, COALESCE(SUM(P.principal_paid),0) AS principal, COALESCE(SUM(P.amount - P.principal_paid),0) AS interest')->first();
         return [
-            // net profit = interest COLLECTED (every payment, partial too) · same as Collection and Ledger 4000 · penalty not included
+            // net profit = interest COLLECTED (every payment, partial too) · same as Collection and Ledger 4000 · a penalty counts as interest
             'invested' => $invested, 'withdrawn' => $withdrawn, 'lent' => $lent, 'profit' => (float) $pay->interest,
             'received' => (float) $pay->amount, 'received_principal' => (float) $pay->principal,
             'open_amount' => (float) $open->amount, 'open_principal' => (float) $open->principal, 'open_interest' => (float) $open->interest,
@@ -2152,7 +2152,7 @@ class HRManagmentController extends Controller
     /* ================= LENDING REPORTS: Income Statement · Journal · Ledger =================
        built from the lending records themselves (no manual entries), cash basis:
          loan released          Dr Loans Receivable          Cr Cash                       (principal of the dues, like Total Lent)
-         loan payment           Dr Cash                      Cr Loans Receivable (principal) · Interest Income · Penalty Income
+         loan payment           Dr Cash                      Cr Loans Receivable (principal) · Interest Income (a penalty counts as interest)
          deposit / top-up       Dr Cash                      Cr Investors' Capital
          profit share credited  Dr Investors' Interest Share Cr Interest Payable to Investors
          cash-out · interest    Dr Interest Payable          Cr Cash
@@ -2161,7 +2161,7 @@ class HRManagmentController extends Controller
     const LENDING_ACCOUNTS = [
         '1000' => ['Cash', 'D', 'Asset'], '1100' => ['Loans Receivable', 'D', 'Asset'],
         '2100' => ['Interest Payable to Investors', 'C', 'Liability'], '3000' => ["Investors' Capital", 'C', 'Equity'],
-        '4000' => ['Interest Income', 'C', 'Income'], '4100' => ['Penalty Income', 'C', 'Income'],
+        '4000' => ['Interest Income', 'C', 'Income'], // '4100' => ['Penalty Income', 'C', 'Income'],   (no penalty income: a penalty is interest)
         '5000' => ["Investors' Interest Share", 'D', 'Expense'],
     ];
 
@@ -2193,7 +2193,7 @@ class HRManagmentController extends Controller
             $pen = round((float) $p->penalty_paid, 2);
             $int = round($amt - $prin - $pen, 2);                                  // the rest of the payment = interest (always balances)
             $desc = "Payment {$p->reference_no}" . ($p->due_no ? " · due #{$p->due_no}" : '') . " · {$p->name}" . ($p->or_number ? " · OR {$p->or_number}" : '') . ($p->source === 'payroll' ? ' · payroll' : '');
-            $add($p->payment_date, $p->reference_no, $p->name, 'Loan payment', $desc, [['1000', $amt, 0], ['1100', 0, $prin], ['4000', 0, $int], ['4100', 0, $pen]], "2-{$p->id}");
+            $add($p->payment_date, $p->reference_no, $p->name, 'Loan payment', $desc, [['1000', $amt, 0], ['1100', 0, $prin], ['4000', 0, round($int + $pen, 2)]], "2-{$p->id}");
         }
         // investments
         $map = [
@@ -2228,7 +2228,7 @@ class HRManagmentController extends Controller
         $sum = array_fill_keys(array_keys(self::LENDING_ACCOUNTS), 0.0);
         foreach ($this->lendingEntries($from, $to) as $e) foreach ($e['lines'] as [$acc, $dr, $cr]) $sum[$acc] += $dr - $cr;
         $line = fn ($acc) => ['account' => $acc, 'name' => self::LENDING_ACCOUNTS[$acc][0], 'amount' => round(self::LENDING_ACCOUNTS[$acc][1] === 'C' ? -$sum[$acc] : $sum[$acc], 2)];
-        $income = [$line('4000'), $line('4100')];
+        $income = [$line('4000')]; // , $line('4100') (no penalty income)
         $expense = [$line('5000')];
         $ti = round(array_sum(array_column($income, 'amount')), 2);
         $te = round(array_sum(array_column($expense, 'amount')), 2);
@@ -2290,9 +2290,9 @@ class HRManagmentController extends Controller
         $to = $request->query('to');
         $q = trim((string) $request->query('q', ''));
         $split = "(P.principal_paid = 0 AND P.interest_paid = 0 AND P.amount > 0)";
-        // same split as the Ledger: interest = amount − principal − penalty (penalty → 4100 Penalty Income)
-        $pen = "CASE WHEN {$split} THEN 0 ELSE COALESCE(P.penalty_paid, 0) END";
-        $int = "CASE WHEN {$split} THEN LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.amount - P.principal_paid - COALESCE(P.penalty_paid, 0) END";
+        // same split as the Ledger: interest = amount − principal (a penalty counts as interest)
+        $pen = "0";
+        $int = "CASE WHEN {$split} THEN LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.amount - P.principal_paid END";
         $prin = "CASE WHEN {$split} THEN P.amount - LEAST(P.amount, COALESCE(S.interest_due, 0)) ELSE P.principal_paid END";
         $base = fn () => DB::table('t_lending_loan_payment as P')->join('t_lending_loan as L', 'L.id', '=', 'P.loan_id')
             ->leftJoin('m_lending_member as M', 'M.id', '=', 'L.member_id')->leftJoin('t_lending_loan_schedule as S', 'S.id', '=', 'P.schedule_id')

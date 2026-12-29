@@ -4489,7 +4489,7 @@ private ?string $poLogoTmp = null;
                 $amt = round((float) $p->amount, 2);
                 $prin = round((float) $p->principal_paid, 2);
                 $pen = round((float) ($p->penalty_paid ?? 0), 2);
-                $int = round($amt - $prin - $pen, 2);                                   // same as the Ledger: the rest after principal and penalty
+                $int = round($amt - $prin, 2);                                   // same as the Ledger: the rest after principal and penalty
                 if ($prin == 0.0 && (float) $p->interest_paid == 0.0 && $amt > 0) {
                     $int = round(min($amt, (float) ($p->interest_due ?? 0)), 2);
                     $prin = round($amt - $int, 2);
@@ -4505,7 +4505,7 @@ private ?string $poLogoTmp = null;
                     ['key' => 'no', 'label' => 'No', 'type' => 'text'], ['key' => 'date', 'label' => 'Date', 'type' => 'date'], ['key' => 'ar_no', 'label' => 'AR No', 'type' => 'text'],
                     ['key' => 'loan_no', 'label' => 'Loan No.', 'type' => 'text'], ['key' => 'name', 'label' => 'Name', 'type' => 'text'],
                     ['key' => 'payment_no', 'label' => 'Payment #', 'type' => 'text'], ['key' => 'principal', 'label' => 'Principal', 'type' => 'money'],
-                    ['key' => 'interest', 'label' => 'Interest', 'type' => 'money'], ['key' => 'penalty', 'label' => 'Penalty', 'type' => 'money'], ['key' => 'amount', 'label' => 'Amount', 'type' => 'money'],
+                    ['key' => 'interest', 'label' => 'Interest', 'type' => 'money'], /* ['key' => 'penalty', 'label' => 'Penalty', 'type' => 'money'], */ ['key' => 'amount', 'label' => 'Amount', 'type' => 'money'],
                 ]];
             $base = 'COLLECTION-' . ($request->query('from') ?: 'start') . '-' . ($request->query('to') ?: 'today');
             return $this->lendingSend($this->lendingDashSheet($x, $rows, null), $base, $format);
