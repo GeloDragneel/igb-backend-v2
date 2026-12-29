@@ -4153,24 +4153,33 @@ private ?string $poLogoTmp = null;
         }
 
         // receivable by year (Total Receivable popup): YEAR · PRINCIPAL · INTEREST · TOTAL
-        if (!empty($x['years'])) {
-            $y0 = $r;
-            foreach (['YEAR', 'PRINCIPAL', 'INTEREST', 'TOTAL RECEIVABLE'] as $i => $h) $sh->setCellValue(Coordinate::stringFromColumnIndex($i + 1) . $r, $h);
-            $sh->getStyle("A{$r}:D{$r}")->getFont()->setBold(true)->setSize(9);
-            $sh->getStyle("A{$r}:D{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E2E8F0');
-            $r++;
-            foreach ($x['years'] as $y) {
-                $sh->setCellValue("A{$r}", "{$y['year']} receivable");
-                $sh->setCellValueExplicit("B{$r}", (float) $y['principal'], DataType::TYPE_NUMERIC);
-                $sh->setCellValueExplicit("C{$r}", (float) $y['interest'], DataType::TYPE_NUMERIC);
-                $sh->setCellValueExplicit("D{$r}", (float) $y['total'], DataType::TYPE_NUMERIC);
-                $sh->getStyle("D{$r}")->getFont()->setBold(true);
+        //   cell by cell, no range borders · a problem here never stops the print
+        if (!empty($x['years']) && is_array($x['years'])) {
+            try {
+                foreach (['YEAR', 'PRINCIPAL', 'INTEREST', 'TOTAL RECEIVABLE'] as $i => $h) {
+                    $ref = Coordinate::stringFromColumnIndex($i + 1) . $r;
+                    $sh->setCellValue($ref, $h);
+                    $sh->getStyle($ref)->getFont()->setBold(true)->setSize(9);
+                    $sh->getStyle($ref)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E2E8F0');
+                    if ($i > 0) $sh->getStyle($ref)->getAlignment()->setHorizontal('right');
+                }
                 $r++;
+                foreach ($x['years'] as $yr) {
+                    if (!is_array($yr)) continue;
+                    $sh->setCellValue("A{$r}", ($yr['year'] ?? '') . ' receivable');
+                    foreach (['B' => 'principal', 'C' => 'interest', 'D' => 'total'] as $col => $k) {
+                        $sh->setCellValueExplicit("{$col}{$r}", (float) ($yr[$k] ?? 0), DataType::TYPE_NUMERIC);
+                        $sh->getStyle("{$col}{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
+                        $sh->getStyle("{$col}{$r}")->getAlignment()->setHorizontal('right');
+                    }
+                    $sh->getStyle("D{$r}")->getFont()->setBold(true);
+                    $sh->getStyle("A{$r}:D{$r}")->getBorders()->getBottom()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+                    $r++;
+                }
+                $r++;
+            } catch (\Throwable $e) {
+                report($e);
             }
-            $sh->getStyle("B{$y0}:D{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
-            $sh->getStyle("B{$y0}:D{$r}")->getAlignment()->setHorizontal('right');
-            $sh->getStyle("A{$y0}:D" . ($r - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
-            $r++;
         }
 
         // the rows
